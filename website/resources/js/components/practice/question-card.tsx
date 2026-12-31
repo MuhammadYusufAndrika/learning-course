@@ -1,4 +1,4 @@
-import { Check, Hourglass, X } from 'lucide-react';
+import { Check, Hourglass, Minus, X } from 'lucide-react';
 import QuestionInput from '@/components/practice/question-input';
 import { useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -12,46 +12,40 @@ export default function QuestionCard({
     onChange,
 }: {
     question: Question;
-    number: number;
+    number?: number;
     answer: Answer;
     onChange?: (answer: Answer) => void;
 }) {
     const { media, result } = question;
 
     return (
-        <li>
-            <fieldset className="grid gap-4">
-                <legend className="mb-4 flex gap-3 text-lg font-medium">
-                    <span className="text-muted-foreground tabular-nums">
+        <fieldset className="grid gap-4">
+            <legend className="mb-5 flex gap-3 text-2xl leading-snug font-bold">
+                {number !== undefined && (
+                    <span className="text-tone-strong tabular-nums">
                         {number}.
                     </span>
-                    <span className="whitespace-pre-line">
-                        {question.prompt}
-                    </span>
-                </legend>
-                {media?.mime.startsWith('image/') && (
-                    <img
-                        src={media.url}
-                        alt={media.alt ?? ''}
-                        className="max-h-72 rounded-lg"
-                    />
                 )}
-                {media?.mime.startsWith('audio/') && (
-                    <audio
-                        controls
-                        src={media.url}
-                        className="w-full max-w-prose"
-                    />
-                )}
-                <QuestionInput
-                    question={question}
-                    answer={answer}
-                    disabled={onChange === undefined}
-                    onChange={onChange ?? (() => {})}
+                <span className="whitespace-pre-line">{question.prompt}</span>
+            </legend>
+            {media?.mime.startsWith('image/') && (
+                <img
+                    src={media.url}
+                    alt={media.alt ?? ''}
+                    className="max-h-72 rounded-3xl"
                 />
-                {result && <Result question={question} result={result} />}
-            </fieldset>
-        </li>
+            )}
+            {media?.mime.startsWith('audio/') && (
+                <audio controls src={media.url} className="w-full" />
+            )}
+            <QuestionInput
+                question={question}
+                answer={answer}
+                disabled={onChange === undefined}
+                onChange={onChange ?? (() => {})}
+            />
+            {result && <Result question={question} result={result} />}
+        </fieldset>
     );
 }
 
@@ -65,24 +59,33 @@ function Result({
     const t = useT();
     const status =
         result.is_correct === null
-            ? { icon: Hourglass, label: t('Waiting to be checked') }
+            ? {
+                  tone: 'tone-sky',
+                  icon: Hourglass,
+                  label: t('Waiting to be checked'),
+              }
             : result.is_correct
-              ? { icon: Check, label: t('Correct') }
+              ? { tone: 'tone-mint', icon: Check, label: t('Correct') }
               : (result.score ?? 0) > 0
-                ? { icon: X, label: t('Partly correct') }
-                : { icon: X, label: t('Not correct yet') };
+                ? { tone: 'tone-sun', icon: Minus, label: t('Partly correct') }
+                : { tone: 'tone-coral', icon: X, label: t('Not correct yet') };
     const showSolution = result.is_correct !== true || result.notes.length > 0;
 
     return (
-        <div className="grid max-w-prose gap-2 rounded-lg bg-muted/60 px-4 py-3">
-            <p
-                className={cn(
-                    'flex items-center gap-2 font-medium',
-                    result.is_correct === true && 'text-success',
-                    result.is_correct === false && 'text-die',
-                )}
-            >
-                <status.icon className="size-4" aria-hidden />
+        <div
+            className={cn(
+                status.tone,
+                'grid gap-2 rounded-2xl bg-tone-soft px-5 py-4',
+            )}
+        >
+            <p className="flex items-center gap-2 font-display text-lg font-bold text-tone-strong">
+                <span className="grid size-7 place-items-center rounded-full bg-tone text-ink">
+                    <status.icon
+                        className="size-4"
+                        strokeWidth={3}
+                        aria-hidden
+                    />
+                </span>
                 {status.label}
             </p>
             {result.notes.map((note) => (
@@ -104,7 +107,7 @@ function Result({
                         ? result.solution
                         : result.solution.slice(0, 3)
                     ).map((line) => (
-                        <p key={line} lang="de" className="font-medium">
+                        <p key={line} lang="de" className="text-lg font-bold">
                             {line}
                         </p>
                     ))}

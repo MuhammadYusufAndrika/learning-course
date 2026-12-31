@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import TransactionTable from '@/components/admin/transaction-table';
 import type { TransactionRow } from '@/components/admin/transaction-table';
 import Heading from '@/components/heading';
+import FactList from '@/components/learn/fact-list';
 import { useDollars, useDuration, useMoney, useT } from '@/lib/i18n';
 import { overview } from '@/routes/admin';
 import { index as transactions } from '@/routes/admin/transactions';
@@ -70,23 +71,14 @@ export default function Overview({
             <Head title={t('Overview')} />
             <section>
                 <Heading title={t('Overview')} />
-                <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                    {items.map(([label, value]) => (
-                        <div key={label} className="rounded-lg border p-4">
-                            <dt className="text-sm text-muted-foreground">
-                                {t(label)}
-                            </dt>
-                            <dd className="mt-1 text-2xl font-semibold">
-                                {value}
-                            </dd>
-                        </div>
-                    ))}
-                </dl>
+                <FactList
+                    facts={items.map(([label, value]) => ({ label, value }))}
+                />
             </section>
             {payments && (
                 <section className="space-y-3">
                     <div className="flex flex-wrap items-baseline justify-between gap-3">
-                        <h2 className="font-semibold">
+                        <h2 className="text-xl font-bold">
                             {t('Recent transactions')}
                         </h2>
                         <p className="flex gap-4 text-sm">

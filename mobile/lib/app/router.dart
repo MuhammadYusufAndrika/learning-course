@@ -29,6 +29,7 @@ import '../features/subscription/presentation/subscription_page.dart';
 import '../features/vocabulary/presentation/cards_page.dart';
 import '../features/vocabulary/presentation/vocabulary_page.dart';
 import 'shell.dart';
+import 'theme.dart';
 
 const _guestPaths = ['/login', '/login/code', '/register', '/forgot-password'];
 
@@ -49,12 +50,20 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(authProvider, (_, _) => changes.value++);
   final root = GlobalKey<NavigatorState>();
 
-  // Halaman detail menutupi navigasi bawah, dan bisa dibuka dari tab mana pun.
-  GoRoute page(String path, Widget Function(GoRouterState state) build) =>
-      GoRoute(path: path, parentNavigatorKey: root, builder: (_, state) => build(state));
+  // Halaman detail menutupi navigasi bawah, dan bisa dibuka dari tab mana pun. Tiap bagian punya warnanya.
+  GoRoute page(String path, Tone tone, Widget Function(GoRouterState state) build) => GoRoute(
+    path: path,
+    parentNavigatorKey: root,
+    builder: (_, state) => ToneScope(tone: tone, child: build(state)),
+  );
 
-  StatefulShellBranch tab(String path, Widget child) => StatefulShellBranch(
-    routes: [GoRoute(path: path, builder: (_, _) => child)],
+  StatefulShellBranch tab(String path, Tone tone, Widget child) => StatefulShellBranch(
+    routes: [
+      GoRoute(
+        path: path,
+        builder: (_, _) => ToneScope(tone: tone, child: child),
+      ),
+    ],
   );
 
   final router = GoRouter(
@@ -63,42 +72,63 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (_, state) => redirectFor(ref.read(authProvider), state.matchedLocation),
     errorBuilder: (_, _) => const LostPage(),
     routes: [
-      page('/', (_) => const SplashPage()),
-      page('/login', (_) => const LoginPage()),
-      page('/login/code', (state) => LoginCodePage(challenge: state.extra as String? ?? '')),
-      page('/register', (_) => const RegisterPage()),
-      page('/forgot-password', (_) => const ForgotPasswordPage()),
-      page('/onboarding', (_) => const OnboardingPage()),
+      page('/', Tone.sun, (_) => const SplashPage()),
+      page('/login', Tone.sun, (_) => const LoginPage()),
+      page('/login/code', Tone.lilac, (state) => LoginCodePage(challenge: state.extra as String? ?? '')),
+      page('/register', Tone.mint, (_) => const RegisterPage()),
+      page('/forgot-password', Tone.lilac, (_) => const ForgotPasswordPage()),
+      page('/onboarding', Tone.sun, (_) => const OnboardingPage()),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [
-          tab('/home', const HomePage()),
-          tab('/learn', const LearnPage()),
-          tab('/tutor', const TutorPage()),
-          tab('/vocabulary', const VocabularyPage()),
-          tab('/profile', const ProfilePage()),
+          tab('/home', AppShell.tones[0], const HomePage()),
+          tab('/learn', AppShell.tones[1], const LearnPage()),
+          tab('/tutor', AppShell.tones[2], const TutorPage()),
+          tab('/vocabulary', AppShell.tones[3], const VocabularyPage()),
+          tab('/profile', AppShell.tones[4], const ProfilePage()),
         ],
       ),
-      page('/courses/:id', (state) => CoursePage(id: state.pathParameters['id']!)),
-      page('/lessons/:id', (state) => LessonPage(id: state.pathParameters['id']!, key: state.pageKey)),
-      page('/grammar', (_) => const GrammarListPage()),
-      page('/grammar/:id', (state) => GrammarPage(id: state.pathParameters['id']!)),
-      page('/exercises/:id', (state) => ExercisePage(id: state.pathParameters['id']!)),
-      page('/exercise-attempts/:id', (state) => ExerciseAttemptPage(id: state.pathParameters['id']!)),
-      page('/assessments', (_) => const AssessmentListPage()),
-      page('/assessments/:id', (state) => AssessmentPage(id: state.pathParameters['id']!)),
-      page('/assessment-attempts/:id', (state) => AssessmentAttemptPage(id: state.pathParameters['id']!)),
-      page('/conversations', (_) => const HistoryPage()),
-      page('/conversations/:id', (state) => SessionPage(id: state.pathParameters['id']!)),
-      page('/cards/:mode', (state) => CardsPage(isReview: state.pathParameters['mode'] == 'review')),
-      page('/notifications', (_) => const NotificationsPage()),
-      page('/progress', (_) => const ProgressPage()),
-      page('/analytics', (_) => const AnalyticsPage()),
-      page('/profile/subscription', (_) => const SubscriptionPage()),
-      page('/profile/details', (_) => const ProfileDetailsPage()),
-      page('/profile/notifications', (_) => const NotificationSettingsPage()),
-      page('/profile/devices', (_) => const DevicesPage()),
-      page('/profile/delete', (_) => const DeleteAccountPage()),
+      page('/courses/:id', Tone.sky, (state) => CoursePage(id: state.pathParameters['id']!)),
+      page(
+        '/lessons/:id',
+        Tone.sky,
+        (state) => LessonPage(id: state.pathParameters['id']!, key: state.pageKey),
+      ),
+      page('/grammar', Tone.sky, (_) => const GrammarListPage()),
+      page('/grammar/:id', Tone.sky, (state) => GrammarPage(id: state.pathParameters['id']!)),
+      page('/exercises/:id', Tone.sky, (state) => ExercisePage(id: state.pathParameters['id']!)),
+      page(
+        '/exercise-attempts/:id',
+        Tone.sky,
+        (state) => ExerciseAttemptPage(
+          // Pekerjaan lain harus memulai halaman baru.
+          key: ValueKey(state.pathParameters['id']),
+          id: state.pathParameters['id']!,
+        ),
+      ),
+      page('/assessments', Tone.lilac, (_) => const AssessmentListPage()),
+      page('/assessments/:id', Tone.lilac, (state) => AssessmentPage(id: state.pathParameters['id']!)),
+      page(
+        '/assessment-attempts/:id',
+        Tone.lilac,
+        (state) =>
+            AssessmentAttemptPage(key: ValueKey(state.pathParameters['id']), id: state.pathParameters['id']!),
+      ),
+      page('/conversations', Tone.coral, (_) => const HistoryPage()),
+      page('/conversations/:id', Tone.coral, (state) => SessionPage(id: state.pathParameters['id']!)),
+      page(
+        '/cards/:mode',
+        Tone.mint,
+        (state) => CardsPage(isReview: state.pathParameters['mode'] == 'review'),
+      ),
+      page('/notifications', Tone.sun, (_) => const NotificationsPage()),
+      page('/progress', Tone.peach, (_) => const ProgressPage()),
+      page('/analytics', Tone.peach, (_) => const AnalyticsPage()),
+      page('/profile/subscription', Tone.lilac, (_) => const SubscriptionPage()),
+      page('/profile/details', Tone.lilac, (_) => const ProfileDetailsPage()),
+      page('/profile/notifications', Tone.lilac, (_) => const NotificationSettingsPage()),
+      page('/profile/devices', Tone.lilac, (_) => const DevicesPage()),
+      page('/profile/delete', Tone.lilac, (_) => const DeleteAccountPage()),
     ],
   );
   ref.onDispose(router.dispose);

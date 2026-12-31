@@ -29,7 +29,7 @@ export default function QuotaNote({ quota }: Props) {
     }
 
     return (
-        <p className={cn(quota.is_low && 'text-die')}>
+        <p className={cn(quota.is_low && 'font-semibold')}>
             <span className="font-semibold tabular-nums">
                 {clock(quota.available_seconds)}
             </span>{' '}

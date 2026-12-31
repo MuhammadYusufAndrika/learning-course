@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import PaymentBadge from '@/components/billing/payment-badge';
 import QuotaNote from '@/components/conversation/quota-note';
+import PageBand from '@/components/page-band';
 import Pager from '@/components/pager';
 import { Button } from '@/components/ui/button';
 import { useFormatDate, useFormatDay, useMoney, useT } from '@/lib/i18n';
@@ -31,71 +32,71 @@ export default function BillingIndex({ subscription, quota, payments }: Props) {
     return (
         <div className="grid gap-10">
             <Head title={t('Plan and payments')} />
-            <h1 className="text-2xl font-semibold tracking-tight">
-                {t('Plan and payments')}
-            </h1>
-
-            <section className="flex flex-wrap items-end justify-between gap-6 rounded-2xl bg-accent p-6 text-accent-foreground">
-                <div className="grid gap-1">
-                    <h2 className="text-xl font-semibold">
-                        {t(':plan plan', { plan: plan.name })}
-                    </h2>
-                    {subscription.is_paid && (
-                        <p>
-                            {isSuspended
-                                ? t(
-                                      'Suspended. The paid features are closed. Contact us if you think this is a mistake.',
-                                  )
-                                : t(
-                                      subscription.is_auto_renewing
-                                          ? 'Renews on :date'
-                                          : 'Active until :date',
-                                      { date: day(subscription.ends_at) },
-                                  )}
+            <PageBand
+                title={t('Plan and payments')}
+                description={
+                    <div className="grid gap-1">
+                        <p className="font-display text-2xl font-bold">
+                            {t(':plan plan', { plan: plan.name })}
                         </p>
-                    )}
-                    {next && (
-                        <p>
-                            {t('After that: :plan until :date', {
-                                plan: next.plan.name,
-                                date: day(subscription.paid_until),
-                            })}
-                        </p>
-                    )}
-                    <div className="mt-1 text-sm">
+                        {subscription.is_paid && (
+                            <p>
+                                {isSuspended
+                                    ? t(
+                                          'Suspended. The paid features are closed. Contact us if you think this is a mistake.',
+                                      )
+                                    : t(
+                                          subscription.is_auto_renewing
+                                              ? 'Renews on :date'
+                                              : 'Active until :date',
+                                          { date: day(subscription.ends_at) },
+                                      )}
+                            </p>
+                        )}
+                        {next && (
+                            <p>
+                                {t('After that: :plan until :date', {
+                                    plan: next.plan.name,
+                                    date: day(subscription.paid_until),
+                                })}
+                            </p>
+                        )}
                         <QuotaNote quota={quota} />
                     </div>
-                </div>
-                {!isFromStore && (
-                    <div className="flex flex-wrap gap-2">
-                        {subscription.is_paid && !next && !isSuspended && (
-                            <Button asChild>
-                                <Link href={checkout(plan.code)}>
-                                    {t('Add 1 month')}
+                }
+                mood="idle"
+                actions={
+                    !isFromStore && (
+                        <>
+                            {subscription.is_paid && !next && !isSuspended && (
+                                <Button variant="ink" asChild>
+                                    <Link href={checkout(plan.code)}>
+                                        {t('Add 1 month')}
+                                    </Link>
+                                </Button>
+                            )}
+                            <Button
+                                variant={subscription.is_paid ? 'paper' : 'ink'}
+                                asChild
+                            >
+                                <Link href={pricing()}>
+                                    {subscription.is_paid
+                                        ? t('Change plan')
+                                        : t('See plans')}
                                 </Link>
                             </Button>
-                        )}
-                        <Button
-                            variant={
-                                subscription.is_paid ? 'outline' : 'default'
-                            }
-                            asChild
-                        >
-                            <Link href={pricing()}>
-                                {subscription.is_paid
-                                    ? t('Change plan')
-                                    : t('See plans')}
-                            </Link>
-                        </Button>
-                    </div>
-                )}
-            </section>
+                        </>
+                    )
+                }
+            />
 
             {isFromStore && <StorePlan subscription={subscription} />}
 
             {subscription.is_paid && !isSuspended && !isFromStore && (
                 <section className="grid max-w-prose justify-items-start gap-3">
-                    <h2 className="text-lg font-semibold">{t('Reminders')}</h2>
+                    <h2 className="text-2xl font-extrabold tracking-tight">
+                        {t('Reminders')}
+                    </h2>
                     <p>
                         {subscription.is_canceled
                             ? t(
@@ -136,7 +137,7 @@ function StorePlan({ subscription }: { subscription: SubscriptionOverview }) {
 
     return (
         <section className="grid max-w-prose justify-items-start gap-3">
-            <h2 className="text-lg font-semibold">
+            <h2 className="text-2xl font-extrabold tracking-tight">
                 {t('Bought in Google Play')}
             </h2>
             {subscription.status === 'past_due' && (
@@ -179,18 +180,20 @@ function PaymentHistory({ payments }: { payments: Paginated<Payment> }) {
 
     return (
         <section className="grid gap-4">
-            <h2 className="text-lg font-semibold">{t('Payments')}</h2>
+            <h2 className="text-2xl font-extrabold tracking-tight">
+                {t('Payments')}
+            </h2>
             {payments.data.length === 0 ? (
                 <p className="text-muted-foreground">
                     {t('You have not paid for anything yet.')}
                 </p>
             ) : (
-                <ul className="divide-y overflow-hidden rounded-lg border">
+                <ul className="divide-y-2 overflow-hidden rounded-2xl border-2">
                     {payments.data.map((payment) => (
                         <li key={payment.id}>
                             <Link
                                 href={show(payment.id)}
-                                className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+                                className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-4 hover:bg-tone-soft focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
                             >
                                 <span>
                                     <span className="block font-medium">

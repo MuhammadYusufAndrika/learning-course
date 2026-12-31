@@ -41,7 +41,10 @@ export default function SpeakButton({
             type="button"
             variant="ghost"
             size="icon"
-            className={cn('size-8 shrink-0 text-muted-foreground', className)}
+            className={cn(
+                'size-9 shrink-0 rounded-full text-tone-strong hover:bg-tone hover:text-ink',
+                className,
+            )}
             aria-label={t('Listen to “:text”', { text })}
             onClick={speak}
         >

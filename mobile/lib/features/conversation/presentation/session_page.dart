@@ -87,7 +87,9 @@ class _SessionPageState extends ConsumerState<SessionPage> {
       'failed' || 'canceled' => PageScaffold(
         title: conversationTitle(context, conversation),
         children: [
-          Text(context.t('The connection failed. If the tutor never spoke, your AI minutes were not used.')),
+          EmptyNote(
+            context.t('The connection failed. If the tutor never spoke, your AI minutes were not used.'),
+          ),
           FilledButton(onPressed: () => context.go('/tutor'), child: Text(context.t('Start again'))),
         ],
       ),

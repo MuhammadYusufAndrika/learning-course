@@ -58,18 +58,19 @@ final hasGermanVoiceProvider = FutureProvider<bool>((ref) => ref.watch(germanVoi
 
 /// Tanpa rekaman dan tanpa suara Jerman, tombolnya tidak tampil.
 class SpeakButton extends ConsumerWidget {
-  const SpeakButton({super.key, required this.text, this.audioUrl});
+  const SpeakButton({super.key, required this.text, this.audioUrl, this.color});
 
   final String text;
   final String? audioUrl;
+  final Color? color;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
       audioUrl == null && ref.watch(hasGermanVoiceProvider).value != true
       ? const SizedBox.shrink()
       : IconButton(
-          icon: const Icon(Icons.volume_up_outlined),
-          color: context.words.muted,
+          icon: const Icon(Icons.volume_up),
+          color: color ?? context.tone().strong,
           tooltip: context.t('Listen to “:text”', {'text': text}),
           onPressed: () => ref.read(germanVoiceProvider).speak(text, audioUrl),
         );
@@ -86,13 +87,16 @@ class GermanWord extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text.rich(
     TextSpan(
-      style: (style ?? context.texts.titleMedium)?.copyWith(fontWeight: FontWeight.w600),
+      style: style ?? context.texts.titleLarge,
       locale: const Locale('de'),
       children: [
         if (article != null)
           TextSpan(
             text: '$article ',
-            style: TextStyle(color: context.words.article(article)),
+            style: switch (Tone.ofArticle(article)) {
+              final tone? => TextStyle(color: context.tone(tone).strong),
+              null => null,
+            },
           ),
         TextSpan(text: german),
       ],

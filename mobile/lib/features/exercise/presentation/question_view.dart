@@ -10,16 +10,12 @@ import 'question_input.dart';
 
 /// Satu soal: bisa dijawab, atau dengan hasil dan pembahasannya setelah diserahkan.
 class QuestionView extends StatelessWidget {
-  const QuestionView({
-    super.key,
-    required this.question,
-    required this.number,
-    required this.answer,
-    this.onChanged,
-  });
+  const QuestionView({super.key, required this.question, this.number, required this.answer, this.onChanged});
 
   final Question question;
-  final int number;
+
+  /// Hanya tampil di daftar pembahasan.
+  final int? number;
   final Json answer;
   final ValueChanged<Json>? onChanged;
 
@@ -31,7 +27,10 @@ class QuestionView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,
       children: [
-        Text('$number. ${question.prompt}', style: context.texts.titleMedium),
+        Text(
+          [if (number != null) '$number.', question.prompt].join(' '),
+          style: number == null ? context.texts.headlineSmall : context.texts.titleLarge,
+        ),
         if (media != null && media.isImage) NetworkPicture(url: media.url, alt: media.alt),
         if (media != null && media.isAudio) AudioBar(url: media.url),
         QuestionInput(question: question, answer: answer, onChanged: onChanged),
@@ -49,33 +48,30 @@ class _Result extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, label, color) = switch (result.isCorrect) {
-      null => (Icons.hourglass_empty, 'Waiting to be checked', context.colors.onSurface),
-      true => (Icons.check, 'Correct', context.words.success),
-      false when (result.score ?? 0) > 0 => (Icons.close, 'Partly correct', context.colors.error),
-      false => (Icons.close, 'Not correct yet', context.colors.error),
+    final (icon, label, tone) = switch (result.isCorrect) {
+      null => (Icons.hourglass_empty, 'Waiting to be checked', Tone.sky),
+      true => (Icons.check_rounded, 'Correct', Tone.mint),
+      false when (result.score ?? 0) > 0 => (Icons.remove, 'Partly correct', Tone.sun),
+      false => (Icons.close, 'Not correct yet', Tone.coral),
     };
     final showsSolution = result.solution.isNotEmpty && (result.isCorrect != true || result.notes.isNotEmpty);
     final solution = question.type == 'matching' ? result.solution : result.solution.take(3);
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: context.colors.surfaceContainer,
-        borderRadius: BorderRadius.circular(12),
-      ),
+    return Panel(
+      tone: tone,
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
         children: [
           Row(
-            spacing: 8,
+            spacing: 10,
             children: [
-              Icon(icon, size: 20, color: color),
+              ToneBadge(icon: icon, tone: tone, size: 30),
               Expanded(
                 child: Text(
                   context.t(label),
-                  style: TextStyle(color: color, fontWeight: FontWeight.w600),
+                  style: context.texts.titleMedium?.copyWith(color: context.tone(tone).strong),
                 ),
               ),
             ],
@@ -92,11 +88,7 @@ class _Result extends StatelessWidget {
                   style: context.texts.bodySmall,
                 ),
                 for (final line in solution)
-                  Text(
-                    line,
-                    locale: const Locale('de'),
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
+                  Text(line, locale: const Locale('de'), style: context.texts.titleMedium),
               ],
             ),
           if (result.explanation != null) Text(result.explanation!),

@@ -4,9 +4,11 @@ import ConsentForm from '@/components/conversation/consent-form';
 import QuotaNote from '@/components/conversation/quota-note';
 import SessionList from '@/components/conversation/session-list';
 import TutorAvatar from '@/components/conversation/tutor-avatar';
+import PageBand from '@/components/page-band';
 import { Button } from '@/components/ui/button';
 import { useDuration, useT } from '@/lib/i18n';
 import { conversationModes } from '@/lib/labels';
+import { levelTone, tutorTone } from '@/lib/tones';
 import { cn } from '@/lib/utils';
 import { history, show, store } from '@/routes/learn/conversation';
 import type {
@@ -29,7 +31,7 @@ type Props = {
 };
 
 const optionClass =
-    'cursor-pointer rounded-lg border has-checked:border-primary has-checked:bg-accent has-checked:text-accent-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring hover:border-primary';
+    'press cursor-pointer rounded-2xl border-2 bg-card hover:border-tone hover:[--edge:var(--tone)] has-checked:border-foreground has-checked:bg-tone has-checked:text-ink has-checked:[--edge:var(--foreground)] has-focus-visible:ring-3 has-focus-visible:ring-ring';
 
 export default function ConversationIndex({
     tutors,
@@ -48,26 +50,23 @@ export default function ConversationIndex({
     return (
         <div className="grid gap-10">
             <Head title={t('AI Tutor')} />
-            <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
-                <div className="max-w-prose">
-                    <h1 className="text-2xl font-semibold tracking-tight">
-                        {t('Speak German with an AI tutor')}
-                    </h1>
-                    <p className="mt-1 text-muted-foreground">
-                        {t(
-                            'Talk out loud, make mistakes, and get feedback at the end.',
-                        )}
-                    </p>
-                </div>
-                <div className="text-sm">
-                    <QuotaNote quota={quota} />
-                    <p className="text-muted-foreground">
-                        {t('One conversation lasts up to :duration.', {
-                            duration: duration(quota.max_session_seconds),
-                        })}
-                    </p>
-                </div>
-            </header>
+            <PageBand
+                title={t('Speak German with an AI tutor')}
+                description={t(
+                    'Talk out loud, make mistakes, and get feedback at the end.',
+                )}
+                mood="happy"
+                actions={
+                    <div>
+                        <QuotaNote quota={quota} />
+                        <p>
+                            {t('One conversation lasts up to :duration.', {
+                                duration: duration(quota.max_session_seconds),
+                            })}
+                        </p>
+                    </div>
+                }
+            />
 
             {running !== null && (
                 <Notice>
@@ -125,12 +124,12 @@ export default function ConversationIndex({
             {recent.length > 0 && (
                 <section>
                     <div className="mb-3 flex items-baseline justify-between gap-4">
-                        <h2 className="text-lg font-semibold">
+                        <h2 className="text-2xl font-extrabold tracking-tight">
                             {t('Your last conversations')}
                         </h2>
                         <Link
                             href={history()}
-                            className="text-sm font-medium underline underline-offset-4"
+                            className="font-semibold text-primary underline-offset-4 hover:underline"
                         >
                             {t('See all')}
                         </Link>
@@ -161,7 +160,7 @@ export default function ConversationIndex({
 
 function Notice({ children }: { children: React.ReactNode }) {
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-accent px-4 py-3 text-accent-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-tone-soft px-5 py-4 text-lg">
             {children}
         </div>
     );
@@ -211,23 +210,24 @@ function Choices({
 
     return (
         <form
-            className="grid gap-8"
+            className="grid gap-10"
             onSubmit={(event) => {
                 event.preventDefault();
                 start();
             }}
         >
             <fieldset>
-                <legend className="mb-3 text-lg font-semibold">
+                <legend className="mb-4 text-2xl font-extrabold tracking-tight">
                     {t('Your level')}
                 </legend>
-                <div className="grid grid-cols-6 gap-2 sm:flex">
+                <div className="grid grid-cols-3 gap-3 sm:flex">
                     {levels.map((code) => (
                         <label
                             key={code}
                             className={cn(
+                                levelTone(code),
                                 optionClass,
-                                'py-2 text-center font-medium sm:px-4',
+                                'py-2.5 text-center font-display text-lg font-bold sm:px-6',
                             )}
                         >
                             <input
@@ -244,14 +244,18 @@ function Choices({
             </fieldset>
 
             <fieldset>
-                <legend className="mb-3 text-lg font-semibold">
+                <legend className="mb-4 text-2xl font-extrabold tracking-tight">
                     {t('Your tutor')}
                 </legend>
-                <div className="grid gap-2 sm:grid-cols-3">
+                <div className="grid gap-x-3 gap-y-4 sm:grid-cols-3">
                     {tutors.map((tutor) => (
                         <label
                             key={tutor.id}
-                            className={cn(optionClass, 'flex gap-3 p-4')}
+                            className={cn(
+                                tutorTone(tutor.name),
+                                optionClass,
+                                'group flex items-center gap-4 p-4',
+                            )}
                         >
                             <input
                                 type="radio"
@@ -260,12 +264,15 @@ function Choices({
                                 checked={tutorId === tutor.id}
                                 onChange={() => setTutorId(tutor.id)}
                             />
-                            <TutorAvatar tutor={tutor} />
+                            <TutorAvatar
+                                tutor={tutor}
+                                className="size-16 rounded-full ring-ink group-has-checked:ring-3"
+                            />
                             <span>
-                                <span className="block font-semibold">
+                                <span className="block font-display text-xl font-bold">
                                     {tutor.name}
                                 </span>
-                                <span className="block text-sm">
+                                <span className="block">
                                     {tutor.description}
                                 </span>
                             </span>
@@ -275,14 +282,14 @@ function Choices({
             </fieldset>
 
             <fieldset>
-                <legend className="mb-3 text-lg font-semibold">
+                <legend className="mb-4 text-2xl font-extrabold tracking-tight">
                     {t('What do you want to practise?')}
                 </legend>
-                <div className="grid gap-2 sm:grid-cols-3">
+                <div className="grid gap-x-3 gap-y-4 sm:grid-cols-3">
                     {Object.entries(conversationModes).map(([key, item]) => (
                         <label
                             key={key}
-                            className={cn(optionClass, 'px-4 py-3')}
+                            className={cn(optionClass, 'px-5 py-4')}
                         >
                             <input
                                 type="radio"
@@ -293,12 +300,10 @@ function Choices({
                                     setMode(key as ConversationMode)
                                 }
                             />
-                            <span className="block font-medium">
+                            <span className="block font-display text-lg font-bold">
                                 {t(item.label)}
                             </span>
-                            <span className="block text-sm">
-                                {t(item.description)}
-                            </span>
+                            <span className="block">{t(item.description)}</span>
                         </label>
                     ))}
                 </div>
@@ -306,7 +311,7 @@ function Choices({
 
             {mode !== 'free' && (
                 <fieldset>
-                    <legend className="mb-3 text-lg font-semibold">
+                    <legend className="mb-4 text-2xl font-extrabold tracking-tight">
                         {mode === 'guided' ? t('Topic') : t('Scene')}
                     </legend>
                     {fitting.length === 0 ? (
@@ -316,11 +321,11 @@ function Choices({
                             )}
                         </p>
                     ) : (
-                        <div className="grid gap-2 sm:grid-cols-2">
+                        <div className="grid gap-x-3 gap-y-4 sm:grid-cols-2">
                             {fitting.map((item) => (
                                 <label
                                     key={item.id}
-                                    className={cn(optionClass, 'px-4 py-3')}
+                                    className={cn(optionClass, 'px-5 py-4')}
                                 >
                                     <input
                                         type="radio"
@@ -329,10 +334,10 @@ function Choices({
                                         checked={scenario?.id === item.id}
                                         onChange={() => setScenarioId(item.id)}
                                     />
-                                    <span className="block font-medium">
+                                    <span className="block font-display text-lg font-bold">
                                         {item.title}
                                     </span>
-                                    <span className="block text-sm">
+                                    <span className="block">
                                         {item.description}
                                     </span>
                                 </label>
@@ -354,7 +359,7 @@ function Choices({
                 >
                     {t('Continue')}
                 </Button>
-                <p className="text-sm text-muted-foreground">
+                <p className="max-w-sm text-muted-foreground">
                     {canStart && mode === 'guided' && scenario === undefined
                         ? t('Choose a topic first.')
                         : canStart &&

@@ -8,11 +8,12 @@ import '../../../app/theme.dart';
 import '../../../core/api/failure.dart';
 import '../../../core/countdown.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/letter_rain.dart';
+import '../../../core/widgets/mascot.dart';
 import '../../exercise/presentation/question_stepper.dart';
 import '../../exercise/presentation/question_view.dart';
 import '../../learning/application/learning_state.dart';
 import '../../learning/data/learning_repository.dart';
-import '../../learning/presentation/course_page.dart';
 import '../application/answer_saver.dart';
 import '../data/assessment.dart';
 
@@ -33,8 +34,9 @@ class AssessmentListPage extends ConsumerWidget {
     builder: (all) => PageScaffold(
       title: context.t('Tests'),
       onRefresh: () => ref.refresh(assessmentsProvider.future),
+      spacing: 32,
       children: [
-        if (all.isEmpty) Muted(context.t('No tests are available yet.')),
+        if (all.isEmpty) EmptyNote(context.t('No tests are available yet.')),
         for (final (title, text, items) in [
           (
             'Find your level',
@@ -50,14 +52,8 @@ class AssessmentListPage extends ConsumerWidget {
           if (items.isNotEmpty)
             Section(
               title: context.t(title),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 12,
-                children: [
-                  Muted(context.t(text)),
-                  LinkGroup(children: [for (final item in items) _AssessmentTile(item)]),
-                ],
-              ),
+              lead: context.t(text),
+              child: Column(spacing: 12, children: [for (final item in items) _AssessmentTile(item)]),
             ),
       ],
     ),
@@ -70,21 +66,23 @@ class _AssessmentTile extends StatelessWidget {
   final Assessment assessment;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    title: Text(assessment.title),
-    subtitle: Text(
-      [
-        context.t(Labels.assessmentTypes[assessment.type] ?? ''),
-        ?assessment.level,
-        if (!assessment.isPlacement && assessment.bestPercent != null)
-          context.t('Best: :percent%', {'percent': assessment.bestPercent!}),
-      ].join(' · '),
-    ),
+  Widget build(BuildContext context) => LinkCard(
+    leading: assessment.isPassed
+        ? ToneBadge(icon: Icons.check_rounded, tone: Tone.mint, label: context.t('Passed'))
+        : ToneBadge(
+            icon: assessment.isPlacement ? Icons.explore : Icons.fact_check,
+            isSoft: assessment.isLocked,
+          ),
+    title: assessment.title,
+    detail: [
+      context.t(Labels.assessmentTypes[assessment.type] ?? ''),
+      ?assessment.level,
+      if (!assessment.isPlacement && assessment.bestPercent != null)
+        context.t('Best: :percent%', {'percent': assessment.bestPercent!}),
+    ].join(' · '),
     trailing: assessment.isLocked
-        ? Icon(Icons.lock_outline, semanticLabel: context.t('Paid plan'))
-        : assessment.isPassed
-        ? Icon(Icons.check_circle, color: context.words.success, semanticLabel: context.t('Passed'))
-        : const Icon(Icons.chevron_right),
+        ? Icon(Icons.lock, color: context.muted, semanticLabel: context.t('Paid plan'))
+        : null,
     onTap: () => context.push('/assessments/${assessment.id}'),
   );
 }
@@ -103,7 +101,7 @@ class AssessmentPage extends ConsumerWidget {
       final assessment = all.where((item) => item.id == id).firstOrNull;
 
       if (assessment == null) {
-        return PageScaffold(children: [Text(context.t('This test is no longer available.'))]);
+        return PageScaffold(children: [EmptyNote(context.t('This test is no longer available.'))]);
       }
 
       final left = assessment.maxAttempts == null
@@ -111,53 +109,74 @@ class AssessmentPage extends ConsumerWidget {
           : (assessment.maxAttempts! - assessment.attemptsUsed).clamp(0, assessment.maxAttempts!);
 
       return PageScaffold(
+        band: Band(
+          overline: [context.t(Labels.assessmentTypes[assessment.type] ?? ''), ?assessment.level].join(' · '),
+          heading: assessment.title,
+          lead: assessment.description,
+          mood: Mood.think,
+          child: assessment.isLocked
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 10,
+                  children: [
+                    Text(context.t('This test is part of a paid plan.')),
+                    FilledButton(
+                      style: AppTheme.onTone,
+                      onPressed: () => context.push('/profile/subscription'),
+                      child: Text(context.t('See plans')),
+                    ),
+                  ],
+                )
+              // Server yang memutuskan apakah masih boleh; tes yang belum selesai selalu bisa dilanjutkan.
+              : ActionButton(
+                  style: ActionStyle.onTone,
+                  label: context.t(assessment.hasOpenAttempt ? 'Continue test' : 'Start test'),
+                  onPressed: () async {
+                    final attempt = await ref.read(assessmentRepositoryProvider).start(id);
+
+                    if (context.mounted) {
+                      await context.push('/assessment-attempts/${attempt.id}');
+                    }
+
+                    if (context.mounted) {
+                      ref.invalidate(assessmentsProvider);
+                    }
+                  },
+                ),
+        ),
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 6,
-            children: [
-              Text(
-                assessment.title,
-                style: context.texts.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
-              ),
-              Muted(
-                [context.t(Labels.assessmentTypes[assessment.type] ?? ''), ?assessment.level].join(' · '),
-              ),
-            ],
+          Section(
+            title: context.t('Before you start'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 14,
+              children: [
+                for (final (icon, text) in [
+                  (Icons.quiz, context.t(':count questions', {'count': assessment.questionCount})),
+                  (
+                    Icons.timer,
+                    context.t('You have :time. The timer keeps running if you leave the page.', {
+                      'time': context.duration(assessment.timeLimitSeconds),
+                    }),
+                  ),
+                  (
+                    Icons.flag,
+                    assessment.isPlacement
+                        ? context.t('The questions get harder. Leave out what you do not know.')
+                        : context.t('You pass with :percent%.', {'percent': assessment.passingScore}),
+                  ),
+                  if (left != null) (Icons.replay, context.t(':count attempts left', {'count': left})),
+                ])
+                  Row(
+                    spacing: 14,
+                    children: [
+                      ToneBadge(icon: icon, isSoft: true, size: 40),
+                      Expanded(child: Text(text)),
+                    ],
+                  ),
+              ],
+            ),
           ),
-          if (assessment.description != null) Text(assessment.description!),
-          Bullets([
-            context.t(':count questions', {'count': assessment.questionCount}),
-            context.t('You have :time. The timer keeps running if you leave the page.', {
-              'time': context.duration(assessment.timeLimitSeconds),
-            }),
-            assessment.isPlacement
-                ? context.t('The questions get harder. Leave out what you do not know.')
-                : context.t('You pass with :percent%.', {'percent': assessment.passingScore}),
-            if (left != null) context.t(':count attempts left', {'count': left}),
-          ]),
-          if (assessment.isLocked) ...[
-            Text(context.t('This test is part of a paid plan.')),
-            FilledButton(
-              onPressed: () => context.push('/profile/subscription'),
-              child: Text(context.t('See plans')),
-            ),
-          ] else
-            // Server yang memutuskan apakah masih boleh; tes yang belum selesai selalu bisa dilanjutkan.
-            ActionButton(
-              label: context.t(assessment.hasOpenAttempt ? 'Continue test' : 'Start test'),
-              onPressed: () async {
-                final attempt = await ref.read(assessmentRepositoryProvider).start(id);
-
-                if (context.mounted) {
-                  await context.push('/assessment-attempts/${attempt.id}');
-                }
-
-                if (context.mounted) {
-                  ref.invalidate(assessmentsProvider);
-                }
-              },
-            ),
         ],
       );
     },
@@ -266,8 +285,7 @@ class _AssessmentAttemptPageState extends ConsumerState<AssessmentAttemptPage> {
                       label: context.t('Time left'),
                       child: Text(
                         clock(left),
-                        style: context.texts.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
+                        style: context.texts.headlineSmall?.copyWith(
                           fontFeatures: const [FontFeature.tabularFigures()],
                           color: left <= 60 ? context.colors.error : null,
                         ),
@@ -302,75 +320,111 @@ class _AssessmentResultPage extends ConsumerWidget {
   final AssessmentAttempt attempt;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => PageScaffold(
-    title: attempt.title,
-    spacing: 36,
-    children: [
-      if (attempt.isExpired)
-        Text(context.t('The time ran out. Only the answers saved before that were counted.')),
-      Panel(child: attempt.isPlacement ? _placement(context, ref) : _score(context)),
-      Text(context.t('Your answers'), style: context.texts.titleMedium),
-      for (final (i, question) in attempt.questions.indexed)
-        QuestionView(question: question, number: i + 1, answer: question.answer),
-    ],
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isPassed = attempt.isPassed == true;
 
-  TextStyle? _big(BuildContext context) => context.texts.displaySmall?.copyWith(
-    fontWeight: FontWeight.w600,
-    color: context.colors.onPrimaryContainer,
-  );
-
-  Widget _score(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        attempt.isPassed == true
-            ? context.t('Passed')
-            : context.t('Not passed yet. You need :percent%.', {'percent': attempt.passingScore}),
+    return ToneScope(
+      tone: attempt.isPlacement
+          ? Tone.ofLevel(attempt.recommendedLevel)
+          : isPassed
+          ? Tone.mint
+          : Tone.sun,
+      child: LetterRain(
+        isOn: isPassed || attempt.isPlacement,
+        child: PageScaffold(
+          title: attempt.title,
+          band: attempt.isPlacement ? _placement(context, ref) : _score(context, isPassed: isPassed),
+          spacing: 40,
+          children: [
+            if (attempt.isExpired)
+              EmptyNote(context.t('The time ran out. Only the answers saved before that were counted.')),
+            if (attempt.isPlacement && attempt.levelScores.isNotEmpty) _LevelScores(attempt.levelScores),
+            Text(context.t('Your answers'), style: context.texts.headlineSmall),
+            for (final (i, question) in attempt.questions.indexed)
+              QuestionView(question: question, number: i + 1, answer: question.answer),
+          ],
+        ),
       ),
-      Text('${attempt.percent ?? 0}%', style: _big(context)),
-      if (attempt.xpEarned > 0) Text(context.t('You earned :count XP.', {'count': attempt.xpEarned})),
-    ],
-  );
-
-  Widget _placement(BuildContext context, WidgetRef ref) {
-    final level = attempt.recommendedLevel ?? 'A1';
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
-      children: [
-        Text(context.t('Suggested level')),
-        Text(level, style: _big(context)),
-        if (attempt.xpEarned > 0) Text(context.t('You earned :count XP.', {'count': attempt.xpEarned})),
-        Text(
-          context.t(
-            'This is an estimate to help you begin, not an official certificate. It does not test speaking or listening.',
-          ),
-        ),
-        for (final MapEntry(key: code, value: percent) in attempt.levelScores.entries)
-          Row(
-            children: [
-              SizedBox(width: 40, child: Text(code)),
-              Expanded(
-                child: PercentBar(percent: percent, label: code),
-              ),
-              SizedBox(width: 52, child: Text('$percent%', textAlign: TextAlign.end)),
-            ],
-          ),
-        const SizedBox(height: 4),
-        ActionButton(
-          label: context.t('Learn at level :level', {'level': level}),
-          onPressed: () async {
-            await ref.read(learningRepositoryProvider).chooseLevel(level);
-            ref.read(studyVersionProvider.notifier).bump();
-
-            if (context.mounted) {
-              context.go('/learn');
-            }
-          },
-        ),
-      ],
     );
   }
+
+  Widget? _xp(BuildContext context) => attempt.xpEarned > 0
+      ? Text(
+          context.t('You earned :count XP.', {'count': attempt.xpEarned}),
+          style: context.texts.titleMedium?.copyWith(color: ink),
+        )
+      : null;
+
+  Band _score(BuildContext context, {required bool isPassed}) => Band(
+    overline: context.t('Your score'),
+    heading: '${attempt.percent ?? 0}%',
+    lead: isPassed
+        ? context.t('You passed!')
+        : context.t('Not passed yet. You need :percent%.', {'percent': attempt.passingScore}),
+    mood: isPassed ? Mood.happy : Mood.idle,
+    child: _xp(context),
+  );
+
+  Band _placement(BuildContext context, WidgetRef ref) {
+    final level = attempt.recommendedLevel ?? 'A1';
+
+    return Band(
+      overline: context.t('Suggested level'),
+      heading: level,
+      lead: context.t(
+        'This is an estimate to help you begin, not an official certificate. It does not test speaking or listening.',
+      ),
+      mood: Mood.happy,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          ?_xp(context),
+          ActionButton(
+            style: ActionStyle.onTone,
+            label: context.t('Learn at level :level', {'level': level}),
+            onPressed: () async {
+              await ref.read(learningRepositoryProvider).chooseLevel(level);
+              ref.read(studyVersionProvider.notifier).bump();
+
+              if (context.mounted) {
+                context.go('/learn');
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Nilai per level dari Placement Test.
+class _LevelScores extends StatelessWidget {
+  const _LevelScores(this.scores);
+
+  final Map<String, int> scores;
+
+  @override
+  Widget build(BuildContext context) => Section(
+    title: context.t('Score per level'),
+    child: Column(
+      spacing: 12,
+      children: [
+        for (final MapEntry(key: code, value: percent) in scores.entries)
+          Row(
+            spacing: 12,
+            children: [
+              ToneBadge(text: code, tone: Tone.ofLevel(code), size: 38),
+              Expanded(
+                child: PercentBar(percent: percent, label: code, tone: Tone.ofLevel(code)),
+              ),
+              SizedBox(
+                width: 52,
+                child: Text('$percent%', textAlign: TextAlign.end, style: context.texts.titleMedium),
+              ),
+            ],
+          ),
+      ],
+    ),
+  );
 }

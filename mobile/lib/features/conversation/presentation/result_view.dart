@@ -6,6 +6,7 @@ import '../../../app/l10n.dart';
 import '../../../app/labels.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/mascot.dart';
 import '../../learning/application/learning_state.dart';
 import '../../learning/presentation/course_page.dart';
 import '../data/conversation.dart';
@@ -29,45 +30,25 @@ class ResultView extends ConsumerWidget {
     return PageScaffold(
       title: conversationTitle(context, conversation),
       onRefresh: onChanged,
-      spacing: 32,
-      children: [
-        Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 16,
-            children: [
-              Row(
-                spacing: 16,
-                children: [
-                  TutorAvatar(conversation.tutor, radius: 28),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          [
-                            ?conversation.tutor?.name,
-                            ?conversation.level,
-                            context.dateTime(conversation.createdAt),
-                          ].join(' · '),
-                        ),
-                        Text(
-                          [
-                            context.t('You talked for :time.', {'time': clock(conversation.billedSeconds)}),
-                            ?reason,
-                          ].join(' '),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              FilledButton(onPressed: () => context.go('/tutor'), child: Text(context.t('Talk again'))),
-            ],
-          ),
+      band: Band(
+        overline: [
+          ?conversation.tutor?.name,
+          ?conversation.level,
+          context.dateTime(conversation.createdAt),
+        ].join(' · '),
+        heading: context.t('You talked for :time.', {'time': clock(conversation.billedSeconds)}),
+        lead: reason,
+        mood: Mood.happy,
+        child: FilledButton(
+          style: AppTheme.onTone,
+          onPressed: () => context.go('/tutor'),
+          child: Text(context.t('Talk again')),
         ),
+      ),
+      spacing: 36,
+      children: [
         if (conversation.isLocked) ...[
-          Text(
+          EmptyNote(
             context.t(
               'Your plan only opens your latest conversations. This one is kept and opens again with a paid plan.',
             ),
@@ -170,7 +151,7 @@ class EvaluationView extends StatelessWidget {
     spacing: 28,
     children: [
       Text(evaluation.summary, style: context.texts.bodyLarge),
-      for (final (:skill, :score, :note) in evaluation.scores)
+      for (final (i, (:skill, :score, :note)) in evaluation.scores.indexed)
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 6,
@@ -178,12 +159,16 @@ class EvaluationView extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(context.t(Labels.skills[skill] ?? skill), style: context.texts.titleSmall),
+                  child: Text(context.t(Labels.skills[skill] ?? skill), style: context.texts.titleMedium),
                 ),
-                Text('${score ?? '-'}/100', style: context.texts.titleSmall),
+                Text('${score ?? '-'}/100', style: context.texts.titleMedium),
               ],
             ),
-            PercentBar(percent: score ?? 0, label: context.t(Labels.skills[skill] ?? skill)),
+            PercentBar(
+              percent: score ?? 0,
+              label: context.t(Labels.skills[skill] ?? skill),
+              tone: Tone.at(i),
+            ),
             if (note.isNotEmpty) Muted(note),
           ],
         ),
@@ -211,13 +196,13 @@ class EvaluationView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 4,
                     children: [
-                      Semantics(label: context.t('You said'), child: Muted(quote)),
+                      Semantics(label: context.t('You said'), child: _Struck(quote)),
                       Semantics(
                         label: context.t('Better'),
                         child: Text(
                           correction,
                           locale: const Locale('de'),
-                          style: TextStyle(color: context.words.success, fontWeight: FontWeight.w600),
+                          style: context.texts.titleMedium?.copyWith(color: context.tone(Tone.mint).strong),
                         ),
                       ),
                       Text(explanation),
@@ -229,6 +214,7 @@ class EvaluationView extends StatelessWidget {
         ),
       if (!evaluation.isDetailed)
         Panel(
+          tone: Tone.lilac,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 8,
@@ -253,7 +239,10 @@ class EvaluationView extends StatelessWidget {
       if (evaluation.words.isNotEmpty) _notes(context, 'Words worth learning', evaluation.words),
       if (evaluation.grammar.isNotEmpty) _notes(context, 'Grammar to look at', evaluation.grammar),
       if (evaluation.suggestions.isNotEmpty)
-        Section(title: context.t('What to do next'), child: Bullets(evaluation.suggestions)),
+        Section(
+          title: context.t('What to do next'),
+          child: Bullets(evaluation.suggestions, icon: Icons.arrow_forward),
+        ),
     ],
   );
 
@@ -267,11 +256,29 @@ class EvaluationView extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text(title, style: context.texts.titleMedium),
               Muted(detail),
             ],
           ),
       ],
+    ),
+  );
+}
+
+/// Kalimat siswa sebelum diperbaiki.
+class _Struck extends StatelessWidget {
+  const _Struck(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    locale: const Locale('de'),
+    style: TextStyle(
+      color: context.muted,
+      decoration: TextDecoration.lineThrough,
+      decorationColor: context.tone(Tone.coral).strong,
     ),
   );
 }

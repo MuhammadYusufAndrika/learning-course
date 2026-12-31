@@ -6,6 +6,7 @@ import '../../../app/l10n.dart';
 import '../../../app/labels.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/mascot.dart';
 import '../application/progress_state.dart';
 import '../data/progress.dart';
 import 'study_chart.dart';
@@ -21,7 +22,8 @@ class AnalyticsPage extends ConsumerWidget {
     builder: (data) => PageScaffold(
       title: context.t('Analytics'),
       onRefresh: () => ref.refresh(analyticsProvider.future),
-      spacing: 32,
+      band: Band(lead: context.t('See when you study and what to practise next.'), mood: Mood.think),
+      spacing: 36,
       children: [
         if (data.ranges.length > 1)
           SegmentedButton<int>(
@@ -102,7 +104,7 @@ class AnalyticsPage extends ConsumerWidget {
       Section(
         title: context.t('Tests'),
         child: details.tests.isEmpty
-            ? Muted(context.t('No tests in this period.'))
+            ? EmptyNote(context.t('No tests in this period.'))
             : LinkGroup(
                 children: [
                   for (final row in details.tests)
@@ -161,7 +163,7 @@ class _ScoreSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
-        if (rows.isEmpty) Muted(context.t(empty)) else if (note != null) Muted(context.t(note!)),
+        if (rows.isEmpty) EmptyNote(context.t(empty)) else if (note != null) Muted(context.t(note!)),
         ...rows,
       ],
     ),
@@ -197,10 +199,10 @@ class _ScoreRow extends StatelessWidget {
                     label,
                     style: onTap == null
                         ? null
-                        : TextStyle(color: context.colors.primary, fontWeight: FontWeight.w600),
+                        : TextStyle(color: context.colors.primary, fontWeight: FontWeight.w700),
                   ),
                 ),
-                Text(value, style: context.texts.titleSmall),
+                Text(value, style: context.texts.titleMedium),
               ],
             ),
             ExcludeSemantics(
@@ -218,14 +220,12 @@ class _Upgrade extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Panel(
+    tone: Tone.lilac,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        Text(
-          context.t('See what to practice next'),
-          style: context.texts.titleMedium?.copyWith(color: context.colors.onPrimaryContainer),
-        ),
+        Text(context.t('See what to practice next'), style: context.texts.titleLarge),
         Text(
           context.t(
             'Full analytics shows up to 90 days, your weakest grammar topics, scores for each kind of exercise and speaking skill, and how well you know your vocabulary.',

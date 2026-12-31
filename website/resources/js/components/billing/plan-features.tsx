@@ -39,11 +39,11 @@ export default function PlanFeatures({ plan }: { plan: Plan }) {
     ];
 
     return (
-        <ul className="grid gap-2.5 text-sm">
+        <ul className="grid gap-2.5 leading-snug">
             {items.map((item) => (
                 <li key={item} className="flex gap-2.5">
                     <Check
-                        className="mt-0.5 size-4 shrink-0 text-success"
+                        className="size-5 shrink-0 text-tone-strong"
                         aria-hidden
                     />
                     {item}

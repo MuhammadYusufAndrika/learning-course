@@ -21,20 +21,26 @@ class GrammarListPage extends ConsumerWidget {
       onRetry: () => ref.invalidate(grammarTopicsProvider),
       builder: (topics) => PageScaffold(
         title: title,
+        band: Band(lead: context.t('One short page per topic, with examples to hear.')),
+        spacing: 32,
         children: [
-          if (topics.isEmpty) Muted(context.t('No grammar topics yet.')),
+          if (topics.isEmpty) EmptyNote(context.t('No grammar topics yet.')),
           for (final level in {for (final topic in topics) topic.level})
-            Section(
-              title: level,
-              child: LinkGroup(
-                children: [
-                  for (final topic in topics.where((item) => item.level == level))
-                    ListTile(
-                      title: Text(topic.title),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push('/grammar/${topic.id}'),
-                    ),
-                ],
+            ToneScope(
+              tone: Tone.ofLevel(level),
+              child: Section(
+                title: context.t('Level :level', {'level': level}),
+                child: Column(
+                  spacing: 12,
+                  children: [
+                    for (final topic in topics.where((item) => item.level == level))
+                      LinkCard(
+                        leading: const ToneBadge(icon: Icons.spellcheck),
+                        title: topic.title,
+                        onTap: () => context.push('/grammar/${topic.id}'),
+                      ),
+                  ],
+                ),
               ),
             ),
         ],
@@ -53,10 +59,8 @@ class GrammarPage extends ConsumerWidget {
     value: ref.watch(grammarTopicProvider(id)),
     onRetry: () => ref.invalidate(grammarTopicProvider(id)),
     builder: (topic) => PageScaffold(
-      children: [
-        Text(topic.title, style: context.texts.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
-        GrammarView(topic),
-      ],
+      band: Band(overline: context.t('Grammar'), heading: topic.title),
+      children: [GrammarView(topic)],
     ),
   );
 }

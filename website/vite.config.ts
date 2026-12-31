@@ -12,9 +12,9 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
-                }),
+                // Gabarito dirancang untuk platform belajar, dipakai untuk judul, tombol, dan kata Jerman.
+                bunny('Gabarito', { weights: [500, 600, 700, 800] }),
+                bunny('Figtree', { weights: [400, 500, 600, 700] }),
             ],
         }),
         inertia(),

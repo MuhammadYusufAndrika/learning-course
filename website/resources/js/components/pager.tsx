@@ -11,7 +11,7 @@ export default function Pager({ page }: { page: Paginated<unknown> }) {
     }
 
     return (
-        <nav className="flex items-center justify-between gap-4 text-sm">
+        <nav className="flex items-center justify-between gap-4">
             <span className="text-muted-foreground">
                 {t('Page :current of :last', {
                     current: page.current_page,

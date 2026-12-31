@@ -1,4 +1,6 @@
 import { Link } from '@inertiajs/react';
+import GoalList from '@/components/learn/goal-list';
+import ProgressBar from '@/components/learn/progress-bar';
 import { useT } from '@/lib/i18n';
 import { skills } from '@/lib/labels';
 import { pricing } from '@/routes';
@@ -15,27 +17,28 @@ export default function EvaluationView({
     return (
         <div className="grid gap-10">
             <section>
-                <p className="max-w-prose text-lg">{evaluation.summary}</p>
+                <p className="max-w-prose text-xl leading-relaxed">
+                    {evaluation.summary}
+                </p>
                 <dl className="mt-6 grid gap-x-10 gap-y-5 sm:grid-cols-2">
                     {evaluation.scores.map(({ skill, score, note }) => (
                         <div key={skill}>
                             <div className="flex items-baseline justify-between gap-4">
-                                <dt className="font-medium">
+                                <dt className="font-display text-lg font-bold">
                                     {t(skills[skill] ?? skill)}
                                 </dt>
-                                <dd className="font-semibold tabular-nums">
+                                <dd className="font-display text-2xl font-extrabold tabular-nums">
                                     {score ?? '-'}
                                     <span className="text-sm font-normal text-muted-foreground">
                                         /100
                                     </span>
                                 </dd>
                             </div>
-                            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
-                                <div
-                                    className="h-full rounded-full bg-primary"
-                                    style={{ width: `${score ?? 0}%` }}
-                                />
-                            </div>
+                            <ProgressBar
+                                percent={score ?? 0}
+                                label={t(skills[skill] ?? skill)}
+                                className="mt-1.5"
+                            />
                             <p className="mt-1.5 text-sm text-muted-foreground">
                                 {note}
                             </p>
@@ -70,13 +73,19 @@ export default function EvaluationView({
 
             {evaluation.mistakes.length > 0 && (
                 <section>
-                    <h2 className="mb-3 text-lg font-semibold">
+                    <h2 className="mb-4 text-2xl font-extrabold tracking-tight">
                         {t('Say it better')}
                     </h2>
-                    <ul className="divide-y rounded-lg border">
+                    <ul className="grid gap-4 sm:grid-cols-2">
                         {evaluation.mistakes.map((mistake) => (
-                            <li key={mistake.quote} className="px-4 py-3">
-                                <p lang="de" className="text-muted-foreground">
+                            <li
+                                key={mistake.quote}
+                                className="rounded-2xl bg-tone-soft px-5 py-4 tone-mint"
+                            >
+                                <p
+                                    lang="de"
+                                    className="text-lg text-muted-foreground line-through decoration-die decoration-2"
+                                >
                                     <span className="sr-only">
                                         {t('You said')}:{' '}
                                     </span>
@@ -84,7 +93,7 @@ export default function EvaluationView({
                                 </p>
                                 <p
                                     lang="de"
-                                    className="font-medium text-success"
+                                    className="text-lg font-bold text-success"
                                 >
                                     <span className="sr-only">
                                         {t('Better')}:{' '}
@@ -101,7 +110,7 @@ export default function EvaluationView({
             )}
 
             {!evaluation.is_detailed && (
-                <p className="max-w-prose rounded-lg bg-accent px-4 py-3 text-accent-foreground">
+                <p className="max-w-prose rounded-2xl bg-sun-soft px-5 py-4 text-lg">
                     {evaluation.hidden_mistakes > 0
                         ? t(
                               'This is the short feedback. The detailed one has :count more corrections, notes for each score, words to learn, and next steps.',
@@ -122,16 +131,19 @@ export default function EvaluationView({
             <div className="grid gap-10 empty:hidden sm:grid-cols-2">
                 {evaluation.vocabulary_items.length > 0 && (
                     <section>
-                        <h2 className="mb-3 text-lg font-semibold">
+                        <h2 className="mb-4 text-2xl font-extrabold tracking-tight">
                             {t('Words worth learning')}
                         </h2>
-                        <dl className="grid gap-2">
+                        <dl className="grid gap-3">
                             {evaluation.vocabulary_items.map((word) => (
                                 <div key={word.german}>
-                                    <dt lang="de" className="font-medium">
+                                    <dt
+                                        lang="de"
+                                        className="font-display text-lg font-bold"
+                                    >
                                         {word.german}
                                     </dt>
-                                    <dd className="text-sm text-muted-foreground">
+                                    <dd className="text-muted-foreground">
                                         {word.meaning}
                                     </dd>
                                 </div>
@@ -141,16 +153,16 @@ export default function EvaluationView({
                 )}
                 {evaluation.grammar_topics.length > 0 && (
                     <section>
-                        <h2 className="mb-3 text-lg font-semibold">
+                        <h2 className="mb-4 text-2xl font-extrabold tracking-tight">
                             {t('Grammar to look at')}
                         </h2>
-                        <dl className="grid gap-2">
+                        <dl className="grid gap-3">
                             {evaluation.grammar_topics.map((topic) => (
                                 <div key={topic.title}>
-                                    <dt className="font-medium">
+                                    <dt className="font-display text-lg font-bold">
                                         {topic.title}
                                     </dt>
-                                    <dd className="text-sm text-muted-foreground">
+                                    <dd className="text-muted-foreground">
                                         {topic.reason}
                                     </dd>
                                 </div>
@@ -162,14 +174,10 @@ export default function EvaluationView({
 
             {evaluation.suggestions.length > 0 && (
                 <section>
-                    <h2 className="mb-3 text-lg font-semibold">
+                    <h2 className="mb-4 text-2xl font-extrabold tracking-tight">
                         {t('What to do next')}
                     </h2>
-                    <ul className="max-w-prose list-disc space-y-1 pl-5">
-                        {evaluation.suggestions.map((suggestion) => (
-                            <li key={suggestion}>{suggestion}</li>
-                        ))}
-                    </ul>
+                    <GoalList goals={evaluation.suggestions} />
                 </section>
             )}
         </div>

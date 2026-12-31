@@ -11,6 +11,8 @@ import { useVoiceCall } from '@/hooks/use-voice-call';
 import { clock, useDuration, useT } from '@/lib/i18n';
 import { conversationModes } from '@/lib/labels';
 import { request } from '@/lib/request';
+import { tutorTone } from '@/lib/tones';
+import { cn } from '@/lib/utils';
 import type { CallProblem } from '@/lib/voice/call';
 import { complete, index, show } from '@/routes/learn/conversation';
 import type { AiQuota, Conversation, Scenario } from '@/types';
@@ -27,10 +29,10 @@ export default function ConversationLive({
         session.scenario?.title ?? t(conversationModes[session.mode].label);
 
     return (
-        <div className="grid gap-8">
+        <div className="grid gap-6 pt-8">
             <Head title={title} />
             <header>
-                <h1 className="text-2xl font-semibold tracking-tight">
+                <h1 className="text-3xl font-extrabold tracking-tight">
                     {title}
                 </h1>
                 <p className="mt-1 text-muted-foreground">
@@ -62,7 +64,7 @@ function Interrupted({ session }: { session: Conversation }) {
         );
 
     return (
-        <section className="grid justify-items-start gap-4 rounded-2xl bg-accent p-6 text-accent-foreground">
+        <section className="grid justify-items-start gap-4 rounded-[2rem] bg-tone-soft p-6 text-lg">
             <p className="max-w-prose">
                 {t(
                     'This conversation is open in another tab, or it was interrupted. You cannot rejoin it here.',
@@ -91,25 +93,30 @@ function Call({ session, quota }: { session: Conversation; quota: AiQuota }) {
     return (
         <div className="grid gap-8 lg:grid-cols-[1fr_18rem] lg:items-start">
             <div className="grid gap-6">
-                <section className="grid justify-items-center gap-5 rounded-2xl bg-accent px-6 py-8 text-center text-accent-foreground">
+                <section
+                    className={cn(
+                        tutorTone(session.tutor?.name ?? ''),
+                        'grid justify-items-center gap-6 rounded-[2rem] bg-tone-soft px-6 py-10 text-center',
+                    )}
+                >
                     <VoiceMeter
                         level={() => level('tutor')}
-                        className="rounded-full shadow-[0_0_0_calc(var(--level)*1.25rem)_color-mix(in_oklab,var(--primary)_25%,transparent)]"
+                        className="rounded-full shadow-[0_0_0_0.75rem_var(--background),0_0_0_calc(0.75rem+var(--level)*2rem)_var(--tone)]"
                     >
                         <TutorAvatar
                             tutor={session.tutor}
-                            className="size-28 text-4xl"
+                            className="size-40"
                         />
                     </VoiceMeter>
                     <div aria-live="polite">
                         {state.phase === 'idle' && (
                             <>
-                                <p className="text-lg font-medium">
+                                <p className="font-display text-2xl font-bold">
                                     {t(':name is ready to talk', {
                                         name: tutorName,
                                     })}
                                 </p>
-                                <p className="mt-1 max-w-prose text-sm">
+                                <p className="mt-1.5 max-w-prose">
                                     {t(
                                         'Use headphones if you can, and allow the microphone. You can interrupt the tutor at any time.',
                                     )}
@@ -163,7 +170,7 @@ function Call({ session, quota }: { session: Conversation; quota: AiQuota }) {
                         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-5">
                             <VoiceMeter
                                 level={() => (muted ? 0 : level('user'))}
-                                className="rounded-md shadow-[0_0_0_calc(var(--level)*0.6rem)_color-mix(in_oklab,var(--primary)_25%,transparent)]"
+                                className="rounded-2xl shadow-[0_0_0_calc(var(--level)*0.75rem)_var(--tone)]"
                             >
                                 <Button
                                     size="lg"
@@ -227,7 +234,7 @@ function LiveTranscript({
             <div
                 ref={box}
                 tabIndex={0}
-                className="max-h-96 overflow-y-auto rounded-lg border p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="max-h-96 overflow-y-auto rounded-[2rem] border-2 p-5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
                 <TranscriptView lines={lines} tutorName={tutorName} />
             </div>
@@ -241,10 +248,13 @@ function TimeLeft({ seconds, onEnd }: { seconds: number; onEnd: () => void }) {
 
     return (
         <div>
-            <p className="text-3xl font-semibold tabular-nums" role="timer">
+            <p
+                className="font-display text-5xl font-extrabold tabular-nums"
+                role="timer"
+            >
                 {clock(left)}
             </p>
-            <p className="text-sm" aria-live="polite">
+            <p aria-live="polite">
                 {left <= 60
                     ? t('Less than a minute left. Time to say goodbye.')
                     : t('left in this conversation')}
@@ -257,29 +267,40 @@ function Briefing({ scenario }: { scenario: Scenario }) {
     const t = useT();
 
     return (
-        <aside className="grid gap-4 rounded-lg border p-5">
+        <aside className="grid gap-5 rounded-[2rem] bg-tone p-6 text-ink tone-sun">
             <p>{scenario.description}</p>
             {scenario.user_role && (
                 <div>
-                    <h2 className="text-sm text-muted-foreground">
-                        {t('Your role')}
-                    </h2>
+                    <h2 className="font-bold">{t('Your role')}</h2>
                     <p>{scenario.user_role}</p>
                 </div>
             )}
             {scenario.goals.length > 0 && (
                 <div>
-                    <h2 className="text-sm text-muted-foreground">
-                        {t('Try to do this')}
-                    </h2>
-                    <ul className="mt-1 list-disc space-y-1 pl-5">
-                        {scenario.goals.map((goal) => (
-                            <li key={goal}>{goal}</li>
-                        ))}
-                    </ul>
+                    <h2 className="font-bold">{t('Try to do this')}</h2>
+                    <Goals goals={scenario.goals} />
                 </div>
             )}
         </aside>
+    );
+}
+
+/** Siswa mencentang sendiri tujuan yang sudah dicapai. Tidak disimpan dan tidak dinilai. */
+function Goals({ goals }: { goals: string[] }) {
+    return (
+        <ul className="mt-2 grid gap-2">
+            {goals.map((goal) => (
+                <li key={goal}>
+                    <label className="flex cursor-pointer gap-2.5 has-checked:line-through has-checked:opacity-60">
+                        <input
+                            type="checkbox"
+                            className="mt-1 size-5 shrink-0 accent-ink"
+                        />
+                        {goal}
+                    </label>
+                </li>
+            ))}
+        </ul>
     );
 }
 

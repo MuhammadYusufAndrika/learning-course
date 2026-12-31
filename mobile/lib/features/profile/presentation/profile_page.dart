@@ -7,6 +7,7 @@ import '../../../app/l10n.dart';
 import '../../../app/settings.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/mascot.dart';
 import '../../auth/application/auth_state.dart';
 import '../../auth/data/user.dart';
 import '../../home/application/dashboard.dart';
@@ -24,33 +25,28 @@ class ProfilePage extends ConsumerWidget {
 
     return PageScaffold(
       title: context.t('Profile'),
+      band: Band(
+        heading: user?.name,
+        lead: [
+          ?user?.email,
+          if (plan != null) context.t(':plan plan', {'plan': plan}),
+        ].join('\n'),
+        mood: Mood.happy,
+      ),
       spacing: 28,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        LinkGroup(
           children: [
-            Text(user?.name ?? '', style: context.texts.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
-            Muted(user?.email ?? ''),
+            _link(context, Icons.workspace_premium, Tone.sun, 'Plan and AI minutes', '/profile/subscription'),
+            _link(context, Icons.insights, Tone.peach, 'Progress', '/progress'),
+            _link(context, Icons.forum, Tone.coral, 'Your conversations', '/conversations'),
           ],
         ),
         LinkGroup(
           children: [
-            _link(
-              context,
-              Icons.workspace_premium_outlined,
-              'Plan and AI minutes',
-              '/profile/subscription',
-              plan,
-            ),
-            _link(context, Icons.insights_outlined, 'Progress', '/progress'),
-            _link(context, Icons.forum_outlined, 'Your conversations', '/conversations'),
-          ],
-        ),
-        LinkGroup(
-          children: [
-            _link(context, Icons.person_outline, 'Your details', '/profile/details'),
-            _link(context, Icons.notifications_none, 'Notifications', '/profile/notifications'),
-            _link(context, Icons.devices_outlined, 'Signed-in devices', '/profile/devices'),
+            _link(context, Icons.person, Tone.lilac, 'Your details', '/profile/details'),
+            _link(context, Icons.notifications, Tone.mint, 'Notifications', '/profile/notifications'),
+            _link(context, Icons.devices, Tone.sky, 'Signed-in devices', '/profile/devices'),
           ],
         ),
         Section(
@@ -58,11 +54,7 @@ class ProfilePage extends ConsumerWidget {
           child: SegmentedButton<ThemeMode>(
             showSelectedIcon: false,
             segments: [
-              for (final (mode, label) in const [
-                (ThemeMode.system, 'System'),
-                (ThemeMode.light, 'Light'),
-                (ThemeMode.dark, 'Dark'),
-              ])
+              for (final (mode, label) in const [(ThemeMode.light, 'Light'), (ThemeMode.dark, 'Dark')])
                 ButtonSegment(value: mode, label: Text(context.t(label))),
             ],
             selected: {ref.watch(appearanceProvider)},
@@ -99,10 +91,9 @@ class ProfilePage extends ConsumerWidget {
     );
   }
 
-  Widget _link(BuildContext context, IconData icon, String label, String path, [String? detail]) => ListTile(
-    leading: Icon(icon),
+  Widget _link(BuildContext context, IconData icon, Tone tone, String label, String path) => ListTile(
+    leading: ToneBadge(icon: icon, tone: tone, size: 40),
     title: Text(context.t(label)),
-    subtitle: detail == null ? null : Text(detail),
     trailing: const Icon(Icons.chevron_right),
     onTap: () => context.push(path),
   );

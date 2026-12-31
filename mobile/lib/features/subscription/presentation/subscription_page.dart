@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/mascot.dart';
 import '../../auth/application/auth_state.dart';
 import '../../home/application/dashboard.dart';
 import '../../home/presentation/quota_note.dart';
@@ -32,10 +33,9 @@ class SubscriptionPage extends ConsumerWidget {
 
           return ref.refresh(subscriptionProvider.future);
         },
+        band: _current(context, subscription, quota),
         spacing: 28,
         children: [
-          Panel(child: _Current(subscription)),
-          if (quota != null) Section(title: context.t('AI minutes'), child: QuotaNote(quota)),
           const _Notice(),
           if (subscription.source == 'google') _Managed(subscription),
           _Plans(subscription),
@@ -43,46 +43,34 @@ class SubscriptionPage extends ConsumerWidget {
       ),
     );
   }
-}
 
-class _Current extends StatelessWidget {
-  const _Current(this.subscription);
-
-  final Subscription subscription;
-
-  @override
-  Widget build(BuildContext context) {
+  Band _current(BuildContext context, Subscription subscription, Quota? quota) {
     final Subscription(:plan, :status, :endsAt, :nextPlan, :paidUntil) = subscription;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 6,
-      children: [
-        Text(
-          context.t(':plan plan', {'plan': plan.name}),
-          style: context.texts.titleLarge?.copyWith(
-            color: context.colors.onPrimaryContainer,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        if (status == 'suspended')
-          Text(
-            context.t('Suspended. The paid features are closed. Contact us if you think this is a mistake.'),
-          )
-        else if (endsAt != null)
-          Text(
-            context.t(subscription.isAutoRenewing ? 'Renews on :date' : 'Active until :date', {
+    return Band(
+      heading: context.t(':plan plan', {'plan': plan.name}),
+      lead: status == 'suspended'
+          ? context.t('Suspended. The paid features are closed. Contact us if you think this is a mistake.')
+          : endsAt == null
+          ? null
+          : context.t(subscription.isAutoRenewing ? 'Renews on :date' : 'Active until :date', {
               'date': context.day(endsAt),
             }),
-          ),
-        if (nextPlan != null)
-          Text(
-            context.t('After that: :plan until :date', {
-              'plan': nextPlan.name,
-              'date': context.day(paidUntil),
-            }),
-          ),
-      ],
+      mood: status == 'suspended' ? Mood.oops : Mood.idle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
+        children: [
+          if (nextPlan != null)
+            Text(
+              context.t('After that: :plan until :date', {
+                'plan': nextPlan.name,
+                'date': context.day(paidUntil),
+              }),
+            ),
+          if (quota != null) QuotaNote(quota, isOnTone: true),
+        ],
+      ),
     );
   }
 }
@@ -130,7 +118,7 @@ class _Notice extends ConsumerWidget {
     final PurchaseState(:isBusy, :notice, :failure) = ref.watch(purchaseProvider);
 
     if (isBusy) {
-      return const LinearProgressIndicator();
+      return LinearProgressIndicator(minHeight: 8, borderRadius: BorderRadius.circular(4));
     }
 
     final text = failure != null
@@ -157,7 +145,8 @@ class _Notice extends ConsumerWidget {
         : Semantics(
             liveRegion: true,
             child: Panel(
-              padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+              tone: failure != null || notice == PurchaseNotice.failed ? Tone.coral : Tone.mint,
+              padding: const EdgeInsets.fromLTRB(18, 4, 4, 4),
               child: Row(
                 children: [
                   Expanded(
@@ -221,9 +210,15 @@ class _Plans extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
-          if (blocked != null) Text(blocked),
-          for (final plan in plans.value!)
+          if (blocked != null)
+            Panel(
+              tone: Tone.sun,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              child: Text(blocked),
+            ),
+          for (final (i, plan) in plans.value!.indexed)
             _PlanCard(
+              tone: Tone.at(i),
               plan: plan,
               isCurrent: plan.code == subscription.plan.code,
               product: canBuy ? products[plan.code] : null,
@@ -252,6 +247,7 @@ class _Plans extends ConsumerWidget {
 
 class _PlanCard extends ConsumerWidget {
   const _PlanCard({
+    required this.tone,
     required this.plan,
     required this.isCurrent,
     required this.product,
@@ -259,6 +255,7 @@ class _PlanCard extends ConsumerWidget {
     required this.isVerified,
   });
 
+  final Tone tone;
   final Plan plan;
   final bool isCurrent;
   final StoreProduct? product;
@@ -276,55 +273,71 @@ class _PlanCard extends ConsumerWidget {
       _ => null,
     };
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: isCurrent ? context.colors.primary : context.colors.outlineVariant,
-          width: isCurrent ? 2 : 1,
-        ),
-        borderRadius: BorderRadius.circular(14),
+    return Material(
+      color: context.colors.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: context.tone(tone).bright, width: 3),
+        borderRadius: BorderRadius.circular(28),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
         children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(plan.name, style: context.texts.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-              if (isCurrent)
-                Text(context.t('Your plan'), style: TextStyle(color: context.colors.primary))
-              else if (product != null)
-                Text(context.t(':price a month', {'price': product.price}), style: context.texts.titleMedium),
-            ],
+          ColoredBox(
+            color: context.tone(tone).bright,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                children: [
+                  Text(plan.name, style: context.texts.headlineSmall?.copyWith(color: ink)),
+                  if (isCurrent)
+                    Text(context.t('Your plan'), style: context.texts.titleMedium?.copyWith(color: ink))
+                  else if (product != null)
+                    Text(
+                      context.t(':price a month', {'price': product.price}),
+                      style: context.texts.titleMedium?.copyWith(color: ink),
+                    ),
+                ],
+              ),
+            ),
           ),
-          for (final line in _contents(context))
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 10,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
               children: [
-                Icon(Icons.check, size: 20, color: context.words.success),
-                Expanded(child: Text(line)),
+                for (final line in _contents(context))
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 10,
+                    children: [
+                      Icon(Icons.check_rounded, size: 22, color: context.tone(tone).strong),
+                      Expanded(child: Text(line)),
+                    ],
+                  ),
+                if (product != null && action != null) ...[
+                  FilledButton(
+                    onPressed: isBusy || !isVerified
+                        ? null
+                        : () => ref.read(purchaseProvider.notifier).buy(product, accountId),
+                    child: Text(context.t(action)),
+                  ),
+                  if (!isVerified) Muted(context.t('Confirm your email address before buying a plan.')),
+                  if (product.offer.action == 'upgrade')
+                    Muted(
+                      context.t(
+                        'You pay the full price now and the new plan starts at once. Google Play adds the unused part of your old plan as extra days.',
+                      ),
+                      style: context.texts.bodySmall,
+                    ),
+                ],
               ],
             ),
-          if (product != null && action != null) ...[
-            FilledButton(
-              onPressed: isBusy || !isVerified
-                  ? null
-                  : () => ref.read(purchaseProvider.notifier).buy(product, accountId),
-              child: Text(context.t(action)),
-            ),
-            if (!isVerified) Muted(context.t('Confirm your email address before buying a plan.')),
-            if (product.offer.action == 'upgrade')
-              Muted(
-                context.t(
-                  'You pay the full price now and the new plan starts at once. Google Play adds the unused part of your old plan as extra days.',
-                ),
-                style: context.texts.bodySmall,
-              ),
-          ],
+          ),
         ],
       ),
     );

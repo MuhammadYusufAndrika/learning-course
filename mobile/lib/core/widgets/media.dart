@@ -14,7 +14,7 @@ class NetworkPicture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(20),
     child: Image.network(
       url,
       semanticLabel: alt,
@@ -35,7 +35,7 @@ class MediaUnavailable extends StatelessWidget {
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: context.colors.surfaceContainerHigh,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(20),
     ),
     child: Text([?text, context.t('This file could not be loaded.')].join('\n')),
   );
@@ -88,24 +88,29 @@ class _AudioBarState extends State<AudioBar> {
           final state = snapshot.data;
           final isPlaying = state?.playing == true && state?.processingState != ProcessingState.completed;
 
-          return Row(
-            children: [
-              IconButton.filled(
-                onPressed: loading.connectionState == ConnectionState.done ? () => _toggle(state) : null,
-                icon: Icon(isPlaying ? Icons.pause : Icons.play_arrow),
-                tooltip: isPlaying ? context.t('Pause') : context.t('Play'),
-              ),
-              Expanded(
-                child: StreamBuilder(
-                  stream: _player.positionStream,
-                  builder: (context, position) => _Seek(
-                    position: position.data ?? Duration.zero,
-                    length: _player.duration ?? Duration.zero,
-                    onSeek: _player.seek,
+          return Container(
+            padding: const EdgeInsets.fromLTRB(10, 10, 18, 10),
+            decoration: BoxDecoration(color: context.tone().soft, borderRadius: BorderRadius.circular(20)),
+            child: Row(
+              children: [
+                IconButton.filled(
+                  style: IconButton.styleFrom(minimumSize: const Size.square(52)),
+                  onPressed: loading.connectionState == ConnectionState.done ? () => _toggle(state) : null,
+                  icon: Icon(isPlaying ? Icons.pause : Icons.play_arrow),
+                  tooltip: isPlaying ? context.t('Pause') : context.t('Play'),
+                ),
+                Expanded(
+                  child: StreamBuilder(
+                    stream: _player.positionStream,
+                    builder: (context, position) => _Seek(
+                      position: position.data ?? Duration.zero,
+                      length: _player.duration ?? Duration.zero,
+                      onSeek: _player.seek,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           );
         },
       );
@@ -179,7 +184,7 @@ class _VideoBoxState extends State<VideoBox> {
         builder: (context, value, _) => Column(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(20),
               child: AspectRatio(aspectRatio: value.aspectRatio, child: VideoPlayer(_video)),
             ),
             Row(

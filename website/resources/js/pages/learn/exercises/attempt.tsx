@@ -1,8 +1,9 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
-import QuestionCard from '@/components/practice/question-card';
-import { isAnswered } from '@/components/practice/question-input';
-import SubmitBar from '@/components/practice/submit-bar';
+import LetterRain from '@/components/letter-rain';
+import PageBand from '@/components/page-band';
+import AnswerList from '@/components/practice/answer-list';
+import QuestionStepper from '@/components/practice/question-stepper';
 import { Button } from '@/components/ui/button';
 import { useDraftAnswers } from '@/hooks/use-draft-answers';
 import { useFreshProps } from '@/hooks/use-fresh-props';
@@ -17,26 +18,27 @@ export default function ExerciseAttemptPage({
 }: {
     attempt: ExerciseAttempt;
 }) {
-    const { exercise } = attempt;
     const isFresh = useFreshProps(['attempt']);
 
     return (
-        <div className="grid gap-8">
-            <Head title={exercise.title} />
-            <header>
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    {exercise.title}
-                </h1>
-                {exercise.instruction && (
-                    <p className="mt-2 max-w-prose whitespace-pre-line text-muted-foreground">
-                        {exercise.instruction}
-                    </p>
-                )}
-            </header>
+        <div className="mx-auto grid max-w-4xl gap-10">
+            <Head title={attempt.exercise.title} />
             {attempt.status === 'submitted' ? (
                 <Result attempt={attempt} />
             ) : (
-                isFresh && <Questions attempt={attempt} />
+                <>
+                    <div className="mx-auto w-full max-w-2xl pt-6">
+                        <h1 className="text-xl font-bold">
+                            {attempt.exercise.title}
+                        </h1>
+                        {attempt.exercise.instruction && (
+                            <p className="mt-1 whitespace-pre-line text-muted-foreground">
+                                {attempt.exercise.instruction}
+                            </p>
+                        )}
+                    </div>
+                    {isFresh && <Questions attempt={attempt} />}
+                </>
             )}
         </div>
     );
@@ -48,92 +50,94 @@ function Questions({ attempt }: { attempt: ExerciseAttempt }) {
     const [processing, setProcessing] = useState(false);
 
     return (
-        <>
-            <ol className="grid gap-12">
-                {attempt.questions.map((question, i) => (
-                    <QuestionCard
-                        key={question.id}
-                        question={question}
-                        number={i + 1}
-                        answer={answers[question.id] ?? {}}
-                        onChange={(answer) => setAnswer(question.id, answer)}
-                    />
-                ))}
-            </ol>
-            <SubmitBar
-                answered={
-                    attempt.questions.filter((question) =>
-                        isAnswered(question, answers[question.id]),
-                    ).length
-                }
-                total={attempt.questions.length}
-                processing={processing}
-                label={t('Check answers')}
-                onSubmit={() =>
-                    router.post(
-                        submit(attempt.id),
-                        { answers },
-                        {
-                            onStart: () => setProcessing(true),
-                            onFinish: () => setProcessing(false),
-                            onSuccess: clear,
-                        },
-                    )
-                }
-            />
-        </>
+        <QuestionStepper
+            questions={attempt.questions}
+            answers={answers}
+            processing={processing}
+            submitLabel={t('Check answers')}
+            onAnswer={setAnswer}
+            onSubmit={() =>
+                router.post(
+                    submit(attempt.id),
+                    { answers },
+                    {
+                        onStart: () => setProcessing(true),
+                        onFinish: () => setProcessing(false),
+                        onSuccess: clear,
+                    },
+                )
+            }
+        />
     );
 }
 
 function Result({ attempt }: { attempt: ExerciseAttempt }) {
     const t = useT();
+    const { score_percent: score } = attempt;
+    const isGood = score !== null && score >= 80;
 
     return (
         <>
-            <section
-                aria-live="polite"
-                className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-accent p-6 text-accent-foreground"
-            >
-                <div>
-                    <p className="text-sm">{t('Your score')}</p>
-                    <p className="text-4xl font-semibold">
-                        {attempt.score_percent === null
-                            ? '-'
-                            : `${attempt.score_percent}%`}
-                    </p>
-                    {attempt.pending_count > 0 && (
-                        <p className="mt-1 text-sm">
-                            {t(':count answers are waiting to be checked', {
-                                count: attempt.pending_count,
-                            })}
-                        </p>
-                    )}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                    {attempt.lesson && (
-                        <Button asChild>
-                            <Link href={lessonRoute(attempt.lesson.id)}>
-                                {t('Back to the lesson')}
+            {isGood && <LetterRain />}
+            <PageBand
+                className={
+                    score === null
+                        ? undefined
+                        : isGood
+                          ? 'tone-mint'
+                          : 'tone-sun'
+                }
+                mood={score === null ? 'think' : isGood ? 'happy' : 'idle'}
+                back={{
+                    href: show(attempt.exercise.id),
+                    label: attempt.exercise.title,
+                }}
+                title={
+                    score === null
+                        ? t('Your answers are in')
+                        : score === 100
+                          ? t('Everything correct!')
+                          : isGood
+                            ? t('Well done!')
+                            : t('Good try. Look at the notes below.')
+                }
+                description={
+                    <>
+                        {score !== null && (
+                            <p className="font-display text-7xl leading-none font-extrabold tracking-tight">
+                                <span className="sr-only">
+                                    {t('Your score')}:{' '}
+                                </span>
+                                {score}%
+                            </p>
+                        )}
+                        {attempt.pending_count > 0 && (
+                            <p className="mt-2">
+                                {t(':count answers are waiting to be checked', {
+                                    count: attempt.pending_count,
+                                })}
+                            </p>
+                        )}
+                    </>
+                }
+                actions={
+                    <>
+                        {attempt.lesson && (
+                            <Button size="lg" variant="ink" asChild>
+                                <Link href={lessonRoute(attempt.lesson.id)}>
+                                    {t('Back to the lesson')}
+                                </Link>
+                            </Button>
+                        )}
+                        <Button size="lg" variant="paper" asChild>
+                            <Link href={show(attempt.exercise.id)}>
+                                {t('Try again')}
                             </Link>
                         </Button>
-                    )}
-                    <Button variant="outline" asChild>
-                        <Link href={show(attempt.exercise.id)}>
-                            {t('Try again')}
-                        </Link>
-                    </Button>
-                </div>
-            </section>
-            <ol className="grid gap-12">
-                {attempt.questions.map((question, i) => (
-                    <QuestionCard
-                        key={question.id}
-                        question={question}
-                        number={i + 1}
-                        answer={question.answer}
-                    />
-                ))}
-            </ol>
+                    </>
+                }
+            />
+            <AnswerList questions={attempt.questions} />
         </>
     );
 }

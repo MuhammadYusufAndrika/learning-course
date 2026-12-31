@@ -6,6 +6,8 @@ import '../../../app/l10n.dart';
 import '../../../app/labels.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/letter_rain.dart';
+import '../../../core/widgets/mascot.dart';
 import '../../learning/application/learning_state.dart';
 import '../data/exercise.dart';
 import '../data/question.dart';
@@ -40,40 +42,42 @@ class ExercisePage extends ConsumerWidget {
           : (exercise.maxAttempts! - done.length).clamp(0, exercise.maxAttempts!);
 
       return PageScaffold(
-        children: [
-          Column(
+        band: Band(
+          overline: [
+            context.t(Labels.exerciseTypes[exercise.type] ?? ''),
+            context.t(':count questions', {'count': exercise.questionCount}),
+          ].where((text) => text.isNotEmpty).join(' · '),
+          heading: exercise.title,
+          lead: exercise.instruction,
+          mood: Mood.idle,
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 6,
+            spacing: 8,
             children: [
-              Text(exercise.title, style: context.texts.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
-              Muted(
-                [
-                  context.t(Labels.exerciseTypes[exercise.type] ?? ''),
-                  context.t(':count questions', {'count': exercise.questionCount}),
-                ].join(' · '),
+              ActionButton(
+                style: ActionStyle.onTone,
+                label: context.t(
+                  isOpen
+                      ? 'Continue exercise'
+                      : done.isEmpty
+                      ? 'Start exercise'
+                      : 'Try again',
+                ),
+                onPressed: left == 0
+                    ? null
+                    : () async {
+                        final attempt = await ref.read(exerciseRepositoryProvider).start(id);
+
+                        if (context.mounted) {
+                          await context.push('/exercise-attempts/${attempt.id}');
+                        }
+                      },
               ),
+              if (left != null) Text(context.t(':count attempts left', {'count': left})),
             ],
           ),
-          if (exercise.instruction != null) Text(exercise.instruction!),
-          ActionButton(
-            label: context.t(
-              isOpen
-                  ? 'Continue exercise'
-                  : done.isEmpty
-                  ? 'Start exercise'
-                  : 'Try again',
-            ),
-            onPressed: left == 0
-                ? null
-                : () async {
-                    final attempt = await ref.read(exerciseRepositoryProvider).start(id);
-
-                    if (context.mounted) {
-                      await context.push('/exercise-attempts/${attempt.id}');
-                    }
-                  },
-          ),
-          if (left != null) Muted(context.t(':count attempts left', {'count': left})),
+        ),
+        children: [
           if (done.isNotEmpty)
             Section(
               title: context.t('Earlier results'),
@@ -83,9 +87,9 @@ class ExercisePage extends ConsumerWidget {
                     ListTile(
                       title: Text(context.t('Attempt :number', {'number': item.number})),
                       subtitle: Text(context.dateTime(item.submittedAt)),
-                      trailing: Text(
-                        item.percent == null ? context.t('Waiting to be checked') : '${item.percent}%',
-                      ),
+                      trailing: item.percent == null
+                          ? Text(context.t('Waiting to be checked'))
+                          : Text('${item.percent}%', style: context.texts.titleLarge),
                       onTap: () => context.push('/exercise-attempts/${item.id}'),
                     ),
                 ],
@@ -166,40 +170,62 @@ class _ExerciseResultPage extends StatelessWidget {
   final ExerciseAttempt attempt;
 
   @override
-  Widget build(BuildContext context) => PageScaffold(
-    title: attempt.title,
-    spacing: 36,
-    children: [
-      Panel(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
+  Widget build(BuildContext context) {
+    final percent = attempt.percent;
+    final isGood = percent != null && percent >= 80;
+
+    return ToneScope(
+      tone: isGood ? Tone.mint : Tone.sun,
+      child: LetterRain(
+        isOn: isGood,
+        child: PageScaffold(
+          title: attempt.title,
+          band: Band(
+            overline: context.t('Your score'),
+            heading: percent == null ? '-' : '$percent%',
+            lead: context.t(switch (percent) {
+              null => 'Your answers are in',
+              100 => 'Everything correct!',
+              >= 80 => 'Well done!',
+              _ => 'Good try. Look at the notes below.',
+            }),
+            mood: isGood ? Mood.happy : Mood.idle,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 10,
+              children: [
+                if (attempt.xpEarned > 0)
+                  Text(
+                    context.t('You earned :count XP.', {'count': attempt.xpEarned}),
+                    style: context.texts.titleMedium?.copyWith(color: ink),
+                  ),
+                if (attempt.pendingCount > 0)
+                  Text(
+                    context.t(':count answers are waiting to be checked', {'count': attempt.pendingCount}),
+                  ),
+                FilledButton(
+                  style: AppTheme.onTone,
+                  // Menutup hasil ini dan halaman latihannya.
+                  onPressed: () => GoRouter.of(context)
+                    ..pop()
+                    ..pop(),
+                  child: Text(context.t(attempt.lessonId == null ? 'Done' : 'Back to the lesson')),
+                ),
+                FilledButton(
+                  style: AppTheme.paper,
+                  onPressed: () => context.pop(),
+                  child: Text(context.t('Try again')),
+                ),
+              ],
+            ),
+          ),
+          spacing: 40,
           children: [
-            Text(context.t('Your score')),
-            Text(
-              attempt.percent == null ? '-' : '${attempt.percent}%',
-              style: context.texts.displaySmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: context.colors.onPrimaryContainer,
-              ),
-            ),
-            if (attempt.xpEarned > 0) Text(context.t('You earned :count XP.', {'count': attempt.xpEarned})),
-            if (attempt.pendingCount > 0)
-              Text(context.t(':count answers are waiting to be checked', {'count': attempt.pendingCount})),
-            const SizedBox(height: 4),
-            FilledButton(
-              // Menutup hasil ini dan halaman latihannya.
-              onPressed: () => GoRouter.of(context)
-                ..pop()
-                ..pop(),
-              child: Text(context.t(attempt.lessonId == null ? 'Done' : 'Back to the lesson')),
-            ),
-            OutlinedButton(onPressed: () => context.pop(), child: Text(context.t('Try again'))),
+            for (final (i, question) in attempt.questions.indexed)
+              QuestionView(question: question, number: i + 1, answer: question.answer),
           ],
         ),
       ),
-      for (final (i, question) in attempt.questions.indexed)
-        QuestionView(question: question, number: i + 1, answer: question.answer),
-    ],
-  );
+    );
+  }
 }

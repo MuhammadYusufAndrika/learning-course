@@ -11,33 +11,34 @@ export default function ActivityList({
     const formatDate = useFormatDate();
 
     return activities.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-            {t('Your learning activity will appear here.')}
+        <p className="text-muted-foreground">
+            {t('Finish something today and it shows up here.')}
         </p>
     ) : (
-        <ul className="divide-y rounded-lg border">
+        <ol className="grid gap-4 border-l-3 border-tone pl-5">
             {activities.map((activity, i) => (
-                <li
-                    key={i}
-                    className="flex flex-wrap items-baseline justify-between gap-x-4 px-4 py-2.5 text-sm"
-                >
-                    <span>
+                <li key={i} className="relative">
+                    <span
+                        aria-hidden
+                        className="absolute top-1 -left-[1.8rem] size-4 rounded-full border-3 border-background bg-tone-strong"
+                    />
+                    <p>
                         {t(activityTypes[activity.type] ?? '')}
                         {activity.title && (
-                            <span className="font-medium">
+                            <span className="font-semibold">
                                 {' '}
                                 {activity.title}
                             </span>
                         )}
-                    </span>
+                    </p>
                     <time
                         dateTime={activity.occurred_at}
-                        className="text-muted-foreground"
+                        className="text-sm text-muted-foreground"
                     >
                         {formatDate(activity.occurred_at)}
                     </time>
                 </li>
             ))}
-        </ul>
+        </ol>
     );
 }

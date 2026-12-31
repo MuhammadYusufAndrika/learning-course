@@ -14,25 +14,25 @@ export default function VerifyEmail({ status }: { status?: string }) {
             <Head title={t('Email verification')} />
 
             {status === 'verification-link-sent' && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
+                <div className="rounded-xl bg-mint-soft px-4 py-3 font-medium">
                     {t(
                         'A new verification link has been sent to the email address you provided during registration.',
                     )}
                 </div>
             )}
 
-            <Form {...send.form()} className="space-y-6 text-center">
+            <Form
+                {...send.form()}
+                className="flex flex-wrap items-center gap-6"
+            >
                 {({ processing }) => (
                     <>
-                        <Button disabled={processing} variant="secondary">
+                        <Button disabled={processing}>
                             {processing && <Spinner />}
                             {t('Resend verification email')}
                         </Button>
 
-                        <TextLink
-                            href={logout()}
-                            className="mx-auto block text-sm"
-                        >
+                        <TextLink href={logout()} className="">
                             {t('Log out')}
                         </TextLink>
                     </>

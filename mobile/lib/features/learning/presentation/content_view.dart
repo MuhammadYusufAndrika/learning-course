@@ -6,7 +6,9 @@ import '../../../app/theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/german_voice.dart';
 import '../../../core/widgets/media.dart';
+import '../../../core/widgets/speech_bubble.dart';
 import '../../exercise/presentation/exercise_tile.dart';
+import '../../vocabulary/data/word.dart';
 import '../../vocabulary/presentation/word_tile.dart';
 import '../data/course.dart';
 
@@ -61,25 +63,10 @@ class LessonContentView extends StatelessWidget {
         if (transcript != null) _Transcript(transcript),
       ],
     ),
-    WordsContent(:final words) => Column(
-      children: [for (final word in words) WordTile(word, key: ValueKey(word.id))],
-    ),
+    WordsContent(:final words) => _Words(words),
     GrammarContent(:final topic) => topic == null ? const SizedBox.shrink() : GrammarView(topic),
     SentencesContent(:final sentences) => Sentences(sentences),
-    DialogueContent(:final lines) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
-      children: [
-        for (final (:speaker, :sentence) in lines)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Muted(speaker, style: context.texts.labelLarge),
-              SentenceLine(sentence),
-            ],
-          ),
-      ],
-    ),
+    DialogueContent(:final lines) => _Dialogue(lines),
     DownloadContent(:final media, :final name) =>
       media == null
           ? const SizedBox.shrink()
@@ -123,13 +110,11 @@ class RichBlocks extends StatelessWidget {
     final style = context.texts.bodyLarge?.copyWith(height: 1.5);
 
     return switch (block.type) {
-      'heading' => Semantics(
-        header: true,
-        child: _spans(block.spans, context.texts.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-      ),
+      'heading' => Semantics(header: true, child: _spans(block.spans, context.texts.titleLarge)),
       'note' => Panel(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: _spans(block.spans, style?.copyWith(color: context.colors.onPrimaryContainer)),
+        tone: Tone.sun,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        child: _spans(block.spans, style),
       ),
       'list' => Column(
         spacing: 4,
@@ -148,7 +133,7 @@ class RichBlocks extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Table(
           defaultColumnWidth: const IntrinsicColumnWidth(),
-          border: TableBorder(horizontalInside: BorderSide(color: context.colors.outlineVariant)),
+          border: TableBorder(horizontalInside: BorderSide(color: context.colors.outlineVariant, width: 2)),
           children: [
             for (final (i, row) in block.rows.indexed)
               TableRow(
@@ -156,7 +141,12 @@ class RichBlocks extends StatelessWidget {
                   for (final cell in row)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(0, 10, 24, 10),
-                      child: _spans(cell, i == 0 ? style?.copyWith(fontWeight: FontWeight.w600) : style),
+                      child: _spans(
+                        cell,
+                        i == 0
+                            ? style?.copyWith(fontWeight: FontWeight.w700, color: context.tone().strong)
+                            : style,
+                      ),
                     ),
                 ],
               ),
@@ -175,13 +165,101 @@ class RichBlocks extends StatelessWidget {
           TextSpan(
             text: span.text,
             style: TextStyle(
-              fontWeight: span.isBold ? FontWeight.w600 : null,
+              fontWeight: span.isBold ? FontWeight.w700 : null,
               fontStyle: span.isItalic ? FontStyle.italic : null,
             ),
           ),
       ],
     ),
   );
+}
+
+/// Daftar kata. Artinya bisa ditutup untuk menguji diri, lalu dibuka satu per satu.
+class _Words extends StatefulWidget {
+  const _Words(this.words);
+
+  final List<Word> words;
+
+  @override
+  State<_Words> createState() => _WordsState();
+}
+
+class _WordsState extends State<_Words> {
+  bool _isOpen = true;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _CoverButton(
+        isOpen: _isOpen,
+        label: context.t(_isOpen ? 'Hide meanings' : 'Show meanings'),
+        onPressed: () => setState(() => _isOpen = !_isOpen),
+      ),
+      const SizedBox(height: 4),
+      for (final word in widget.words) WordTile(word, key: ValueKey(word.id), isCovered: !_isOpen),
+    ],
+  );
+}
+
+class _CoverButton extends StatelessWidget {
+  const _CoverButton({required this.isOpen, required this.label, required this.onPressed});
+
+  final bool isOpen;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.centerLeft,
+    child: OutlinedButton.icon(
+      onPressed: onPressed,
+      icon: Icon(isOpen ? Icons.visibility_off : Icons.visibility, size: 20),
+      label: Text(label),
+    ),
+  );
+}
+
+/// Percakapan sebagai gelembung. Terjemahannya bisa ditutup untuk menguji diri.
+class _Dialogue extends StatefulWidget {
+  const _Dialogue(this.lines);
+
+  final List<({String speaker, Sentence sentence})> lines;
+
+  @override
+  State<_Dialogue> createState() => _DialogueState();
+}
+
+class _DialogueState extends State<_Dialogue> {
+  bool _isOpen = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final speakers = {for (final line in widget.lines) line.speaker}.toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        _CoverButton(
+          isOpen: _isOpen,
+          label: context.t(_isOpen ? 'Hide translations' : 'Show translations'),
+          onPressed: () => setState(() => _isOpen = !_isOpen),
+        ),
+        for (final (:speaker, :sentence) in widget.lines)
+          ToneScope(
+            tone: Tone.at(speakers.indexOf(speaker)),
+            child: SpeechBubble(
+              name: speaker,
+              isRight: speakers.indexOf(speaker).isOdd,
+              text: sentence.german,
+              detail: _isOpen ? sentence.translation : null,
+              trailing: SpeakButton(text: sentence.german),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 class Sentences extends StatelessWidget {
@@ -192,7 +270,7 @@ class Sentences extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 12,
+    spacing: 14,
     children: [for (final sentence in sentences) SentenceLine(sentence)],
   );
 }
@@ -210,11 +288,7 @@ class SentenceLine extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              sentence.german,
-              locale: const Locale('de'),
-              style: context.texts.titleMedium?.copyWith(fontWeight: FontWeight.w500),
-            ),
+            Text(sentence.german, locale: const Locale('de'), style: context.texts.titleMedium),
             Muted(sentence.translation),
             if (sentence.note != null) Muted(sentence.note!, style: context.texts.bodySmall),
           ],
@@ -233,21 +307,22 @@ class GrammarView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 20,
+    spacing: 24,
     children: [
       RichBlocks(topic.explanation),
       if (topic.formula != null)
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            border: Border.all(color: context.colors.outlineVariant),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Text(topic.formula!, style: context.texts.titleSmall),
+        Panel(
+          isBright: true,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          child: Text(topic.formula!, style: context.texts.titleMedium?.copyWith(color: ink)),
         ),
       if (topic.examples.isNotEmpty) Sentences(topic.examples),
       if (topic.notes != null)
-        Panel(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12), child: Text(topic.notes!)),
+        Panel(
+          tone: Tone.sun,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          child: Text(topic.notes!),
+        ),
       if (topic.exercise != null) Section(title: context.t('Practice'), child: ExerciseTile(topic.exercise!)),
     ],
   );

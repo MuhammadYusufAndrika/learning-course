@@ -49,26 +49,21 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       onRetry: () => ref.invalidate(inboxProvider),
       builder: (page) => PageScaffold(
         title: title,
-        spacing: 0,
+        spacing: 12,
         onEnd: ref.read(inboxProvider.notifier).loadMore,
         onRefresh: () => ref.refresh(inboxProvider.future),
         children: [
-          if (page.items.isEmpty) Muted(context.t('You have no notifications yet.')),
+          if (page.items.isEmpty) EmptyNote(context.t('You have no notifications yet.')),
           for (final item in page.items)
-            ListTile(
+            LinkCard(
               key: ValueKey(item.id),
-              contentPadding: EdgeInsets.zero,
-              title: Text(item.title, style: TextStyle(fontWeight: item.isRead ? null : FontWeight.w700)),
-              subtitle: Text('${item.body}\n${context.dateTime(item.at)}'),
-              isThreeLine: true,
-              trailing: item.isRead
-                  ? null
-                  : Icon(
-                      Icons.circle,
-                      size: 10,
-                      color: context.colors.primary,
-                      semanticLabel: context.t('New'),
-                    ),
+              leading: ToneBadge(
+                icon: item.isRead ? Icons.notifications_none : Icons.notifications,
+                isSoft: item.isRead,
+                label: item.isRead ? null : context.t('New'),
+              ),
+              title: item.title,
+              detail: '${item.body}\n${context.dateTime(item.at)}',
               onTap: () => openInApp(ref.read(routerProvider), appPathFor(item.path)),
             ),
         ],

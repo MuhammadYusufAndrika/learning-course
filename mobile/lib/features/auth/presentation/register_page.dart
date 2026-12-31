@@ -63,6 +63,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> with FormSubmission
 
     return FormPage(
       title: context.t('Create a new account'),
+      greeting: Greeting.welcome,
+      hasError: failure != null,
       children: [
         Field(
           controller: _name,

@@ -28,8 +28,6 @@ export default function Security(props: Props) {
         <>
             <Head title={t('Security settings')} />
 
-            <h1 className="sr-only">{t('Security settings')}</h1>
-
             <div className="space-y-6">
                 <Heading
                     variant="small"
@@ -72,7 +70,6 @@ export default function Security(props: Props) {
                                     id="current_password"
                                     ref={currentPasswordInput}
                                     name="current_password"
-                                    className="mt-1 block w-full"
                                     autoComplete="current-password"
                                     placeholder={t('Current password')}
                                 />
@@ -89,7 +86,6 @@ export default function Security(props: Props) {
                                     id="password"
                                     ref={passwordInput}
                                     name="password"
-                                    className="mt-1 block w-full"
                                     autoComplete="new-password"
                                     placeholder={t('New password')}
                                     passwordrules={props.passwordRules}
@@ -106,7 +102,6 @@ export default function Security(props: Props) {
                                 <PasswordInput
                                     id="password_confirmation"
                                     name="password_confirmation"
-                                    className="mt-1 block w-full"
                                     autoComplete="new-password"
                                     placeholder={t('Confirm password')}
                                     passwordrules={props.passwordRules}

@@ -6,6 +6,7 @@ import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../core/config.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/mascot.dart';
 import '../../auth/application/auth_state.dart';
 
 /// Tampil selama token yang tersimpan diperiksa.
@@ -17,21 +18,23 @@ class SplashPage extends ConsumerWidget {
     final auth = ref.watch(authProvider);
 
     return Scaffold(
+      backgroundColor: context.tone().bright,
       body: Center(
         child: auth is AuthUnreachable
-            ? FailureView(error: auth.error, onRetry: ref.read(authProvider.notifier).restore)
+            ? Padding(
+                padding: const EdgeInsets.all(20),
+                child: Material(
+                  color: context.colors.surface,
+                  borderRadius: BorderRadius.circular(28),
+                  child: FailureView(error: auth.error, onRetry: ref.read(authProvider.notifier).restore),
+                ),
+              )
             : Column(
                 mainAxisSize: MainAxisSize.min,
-                spacing: 24,
+                spacing: 20,
                 children: [
-                  Text(
-                    Config.appName,
-                    style: context.texts.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: context.colors.primary,
-                    ),
-                  ),
-                  const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 3)),
+                  const Mascot(size: 144),
+                  Text(Config.appName, style: context.texts.headlineLarge?.copyWith(color: ink)),
                 ],
               ),
       ),
@@ -45,9 +48,7 @@ class LostPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PageScaffold(
-    children: [
-      Text(context.t('This page does not exist in the app.')),
-      FilledButton(onPressed: () => context.go('/home'), child: Text(context.t('Go to Home'))),
-    ],
+    band: Band(heading: context.t('This page does not exist in the app.'), mood: Mood.oops),
+    children: [FilledButton(onPressed: () => context.go('/home'), child: Text(context.t('Go to Home')))],
   );
 }

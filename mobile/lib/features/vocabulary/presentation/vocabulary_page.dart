@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/l10n.dart';
+import '../../../app/theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../home/application/dashboard.dart';
 import '../application/word_list.dart';
@@ -41,10 +42,37 @@ class _VocabularyPageState extends ConsumerState<VocabularyPage> {
     final filter = ref.watch(wordFilterProvider);
     final words = ref.watch(wordListProvider);
     final stats = ref.watch(dashboardProvider).value?.words;
+    final due = stats?.due ?? 0;
     final change = ref.read(wordFilterProvider.notifier).change;
 
     return PageScaffold(
       title: context.t('Vocabulary'),
+      band: Band(
+        lead: context.t('A few cards a day keep the words with you.'),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 10,
+          children: [
+            Expanded(
+              child: FilledButton(
+                style: AppTheme.onTone,
+                onPressed: due == 0 ? null : () => context.push('/cards/review'),
+                child: Text(
+                  due == 0 ? context.t('Nothing to review') : context.t('Review (:count)', {'count': due}),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+            Expanded(
+              child: FilledButton(
+                style: AppTheme.paper,
+                onPressed: () => context.push('/cards/practice'),
+                child: Text(context.t('Random practice'), textAlign: TextAlign.center),
+              ),
+            ),
+          ],
+        ),
+      ),
       onEnd: ref.read(wordListProvider.notifier).loadMore,
       onRefresh: () {
         ref.invalidate(wordMarksProvider);
@@ -53,24 +81,6 @@ class _VocabularyPageState extends ConsumerState<VocabularyPage> {
       },
       spacing: 0,
       children: [
-        Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: FilledButton(
-                onPressed: (stats?.due ?? 0) == 0 ? null : () => context.push('/cards/review'),
-                child: Text(context.t('Review (:count)', {'count': stats?.due ?? 0})),
-              ),
-            ),
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => context.push('/cards/practice'),
-                child: Text(context.t('Random practice'), textAlign: TextAlign.center),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
         TextField(
           onChanged: _search,
           textInputAction: TextInputAction.search,
@@ -79,37 +89,27 @@ class _VocabularyPageState extends ConsumerState<VocabularyPage> {
             hintText: context.t('Search German or Indonesian'),
           ),
         ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            for (final (value, label) in [
-              ('', context.t('All words')),
-              ('learned', context.t('Learned (:count)', {'count': stats?.learned ?? 0})),
-              ('saved', context.t('Saved (:count)', {'count': stats?.saved ?? 0})),
-              ('favorite', context.t('Favourites')),
-            ])
-              ChoiceChip(
-                label: Text(label),
-                selected: filter.list == value,
-                onSelected: (_) => change(list: value),
-              ),
-            DropdownButton<String>(
-              value: filter.level,
-              underline: const SizedBox.shrink(),
-              onChanged: (level) => change(level: level),
-              items: [
-                DropdownMenuItem(value: '', child: Text(context.t('All levels'))),
-                for (final level in _levels) DropdownMenuItem(value: level, child: Text(level)),
-              ],
-            ),
+        const SizedBox(height: 14),
+        _ChipRow(
+          selected: filter.list,
+          onSelected: (list) => change(list: list),
+          choices: [
+            ('', context.t('All words')),
+            ('learned', context.t('Learned (:count)', {'count': stats?.learned ?? 0})),
+            ('saved', context.t('Saved (:count)', {'count': stats?.saved ?? 0})),
+            ('favorite', context.t('Favourites')),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
+        _ChipRow(
+          selected: filter.level,
+          onSelected: (level) => change(level: level),
+          choices: [('', context.t('All levels')), for (final level in _levels) (level, level)],
+        ),
+        const SizedBox(height: 12),
         ...switch (words) {
           AsyncValue(hasValue: true, :final requireValue) when requireValue.items.isEmpty => [
-            Muted(
+            EmptyNote(
               context.t(switch (filter.list) {
                 'learned' => 'Words from lessons you finish appear here.',
                 '' => 'No words match this search.',
@@ -138,4 +138,26 @@ class _VocabularyPageState extends ConsumerState<VocabularyPage> {
       ],
     );
   }
+}
+
+/// Pilihan yang bisa digeser ke samping jika tidak muat.
+class _ChipRow extends StatelessWidget {
+  const _ChipRow({required this.choices, required this.selected, required this.onSelected});
+
+  final List<(String value, String label)> choices;
+  final String selected;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    clipBehavior: Clip.none,
+    child: Row(
+      spacing: 8,
+      children: [
+        for (final (value, label) in choices)
+          ChoiceChip(label: Text(label), selected: selected == value, onSelected: (_) => onSelected(value)),
+      ],
+    ),
+  );
 }

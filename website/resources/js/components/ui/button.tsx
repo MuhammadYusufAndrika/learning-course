@@ -5,26 +5,29 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[color,box-shadow] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-display text-base font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
+          "press bg-primary text-primary-foreground [--edge:var(--primary-edge)] hover:brightness-110",
         destructive:
-          "bg-destructive text-white shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
+          "press bg-destructive text-white [--edge:var(--destructive-edge)] hover:brightness-110 focus-visible:ring-destructive/40",
         outline:
-          "border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground",
+          "press border-2 border-input bg-background text-foreground [--edge:var(--input)] hover:border-primary hover:text-primary hover:[--edge:var(--primary)]",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80",
+          "press bg-secondary text-secondary-foreground [--edge:var(--input)] hover:brightness-95 dark:hover:brightness-110",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        // Di atas bidang warna cerah.
+        ink: "press bg-ink text-white [--edge:rgb(0_0_0/0.35)] hover:brightness-150",
+        paper: "press bg-white text-ink [--edge:rgb(0_0_0/0.18)] hover:brightness-95",
       },
       size: {
-        default: "h-9 px-4 py-2 has-[>svg]:px-3",
-        sm: "h-8 rounded-md px-3 has-[>svg]:px-2.5",
-        lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
-        icon: "size-9",
+        default: "h-10 px-4 py-2 [--depth:3px] has-[>svg]:px-3.5",
+        sm: "h-9 rounded-lg px-3 text-[0.9375rem] [--depth:2px] has-[>svg]:px-2.5",
+        lg: "h-13 rounded-2xl px-7 text-lg [--depth:4px] has-[>svg]:px-5",
+        icon: "size-10 [--depth:3px]",
       },
     },
     defaultVariants: {

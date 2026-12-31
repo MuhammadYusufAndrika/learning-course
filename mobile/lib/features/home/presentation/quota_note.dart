@@ -9,12 +9,15 @@ import '../../subscription/data/subscription.dart';
 
 /// Sisa waktu bicara, dan apa yang bisa dilakukan jika belum ada.
 class QuotaNote extends ConsumerWidget {
-  const QuotaNote(this.quota, {super.key, this.showsAction = true});
+  const QuotaNote(this.quota, {super.key, this.showsAction = true, this.isOnTone = false});
 
   final Quota quota;
 
   /// Beranda sudah punya tombol kirim ulang sendiri.
   final bool showsAction;
+
+  /// Di atas bidang berwarna cerah, tulisannya selalu gelap.
+  final bool isOnTone;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => quota.needsVerification
@@ -27,11 +30,11 @@ class QuotaNote extends ConsumerWidget {
         )
       : Text.rich(
           TextSpan(
-            style: TextStyle(color: quota.isLow ? context.colors.error : null),
+            style: TextStyle(color: quota.isLow && !isOnTone ? context.colors.error : null),
             children: [
               TextSpan(
                 text: clock(quota.availableSeconds),
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               TextSpan(text: ' ${context.t('minutes left')}'),
             ],

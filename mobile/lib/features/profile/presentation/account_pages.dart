@@ -124,6 +124,7 @@ class DevicesPage extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: ListTile(
+                    leading: ToneBadge(icon: Icons.smartphone, isSoft: !session.isCurrent, size: 40),
                     title: Text(session.name),
                     subtitle: Text(
                       session.isCurrent
@@ -191,6 +192,7 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> with Form
         ),
         if (hasStorePlan)
           Panel(
+            tone: Tone.sun,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 12,

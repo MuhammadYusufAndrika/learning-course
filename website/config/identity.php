@@ -14,9 +14,9 @@ return [
     'account_purge_days' => 14,
 
     // Selama kosong, persetujuan tidak diminta karena dokumennya belum terbit.
-    'terms_version' => env('TERMS_VERSION'),
-    'privacy_version' => env('PRIVACY_VERSION'),
-    'terms_url' => env('TERMS_URL'),
-    'privacy_url' => env('PRIVACY_URL'),
+    'terms_version' => env('TERMS_VERSION') ?: null,
+    'privacy_version' => env('PRIVACY_VERSION') ?: null,
+    'terms_url' => env('TERMS_URL') ?: null,
+    'privacy_url' => env('PRIVACY_URL') ?: null,
 
 ];

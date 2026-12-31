@@ -12,14 +12,14 @@ export default function RangeNav({ range, ranges, href }: Props) {
     const t = useT();
 
     return (
-        <nav aria-label={t('Period')} className="flex gap-1">
+        <nav aria-label={t('Period')} className="flex flex-wrap gap-2">
             {ranges.map((item) => (
                 <Link
                     key={item}
                     href={href(item)}
                     preserveScroll
                     aria-current={item === range ? 'page' : undefined}
-                    className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current]:bg-accent aria-[current]:text-accent-foreground"
+                    className="rounded-xl bg-muted px-4 py-2 font-display font-semibold hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current]:bg-primary aria-[current]:text-primary-foreground"
                 >
                     {t(':count days', { count: item })}
                 </Link>

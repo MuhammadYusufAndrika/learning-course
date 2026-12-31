@@ -16,8 +16,8 @@ void main() {
 
     for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
       for (final match in call.allMatches(file.readAsStringSync())) {
-        // Nilai untuk placeholder berada di dalam kurung kurawal.
-        final text = match.group(1)!.replaceAll(RegExp(r'\{[^{}]*\}'), '');
+        // Nilai untuk placeholder berada di dalam kurung kurawal setelah koma. Isi `switch` tetap dibaca.
+        final text = match.group(1)!.replaceAll(RegExp(r',\s*\{[^{}]*\}'), '');
 
         for (final item in literal.allMatches(text)) {
           final key = item.group(1)!.replaceAll(r"\'", "'");
@@ -31,6 +31,17 @@ void main() {
     }
 
     expect(missing, isEmpty);
+  });
+
+  test('teks yang diterjemahkan di dalam widget punya terjemahan', () {
+    final argument = RegExp(r"\b(?:title|note|empty|label|lead|text|action|cancel): '([A-Z][^'\\\n]*)'");
+    final texts = {
+      for (final file in Directory('lib').listSync(recursive: true).whereType<File>())
+        for (final match in argument.allMatches(file.readAsStringSync())) match.group(1)!,
+    };
+
+    expect(texts, isNotEmpty);
+    expect(texts.where((text) => !words.containsKey(text)), isEmpty);
   });
 
   test('setiap nama tampilan punya terjemahan', () {

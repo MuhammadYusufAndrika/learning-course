@@ -1,5 +1,8 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { ListChecks, RotateCcw, Target, Timer } from 'lucide-react';
 import { useState } from 'react';
+import PageBand from '@/components/page-band';
+import ResultList from '@/components/practice/result-list';
 import { Button } from '@/components/ui/button';
 import { useDuration, useFormatDate, useT } from '@/lib/i18n';
 import { assessmentTypes } from '@/lib/labels';
@@ -25,101 +28,109 @@ export default function AssessmentShow({
             ? null
             : Math.max(0, assessment.max_attempts - assessment.attempts_used);
     const rules = [
-        t(':count questions', { count: assessment.question_count }),
-        t('You have :time. The timer keeps running if you leave the page.', {
-            time: duration(assessment.time_limit_seconds),
-        }),
-        isPlacement
-            ? t('The questions get harder. Leave out what you do not know.')
-            : t('You pass with :percent%.', {
-                  percent: assessment.passing_score,
-              }),
-        left !== null && t(':count attempts left', { count: left }),
-    ].filter(Boolean);
+        {
+            icon: ListChecks,
+            text: [
+                t(assessmentTypes[assessment.type] ?? ''),
+                assessment.level,
+                t(':count questions', { count: assessment.question_count }),
+            ]
+                .filter(Boolean)
+                .join(' · '),
+        },
+        {
+            icon: Timer,
+            text: t(
+                'You have :time. The timer keeps running if you leave the page.',
+                { time: duration(assessment.time_limit_seconds) },
+            ),
+        },
+        {
+            icon: Target,
+            text: isPlacement
+                ? t('The questions get harder. Leave out what you do not know.')
+                : t('You pass with :percent%.', {
+                      percent: assessment.passing_score,
+                  }),
+        },
+        ...(left === null
+            ? []
+            : [
+                  {
+                      icon: RotateCcw,
+                      text: t(':count attempts left', { count: left }),
+                  },
+              ]),
+    ];
 
     return (
-        <div className="grid gap-8">
+        <div className="mx-auto grid max-w-4xl gap-12">
             <Head title={assessment.title} />
-            <header>
-                <Link
-                    href={index()}
-                    className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-                >
-                    {t('Tests')}
-                </Link>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight">
-                    {assessment.title}
-                </h1>
-                <p className="mt-1 text-muted-foreground">
-                    {t(assessmentTypes[assessment.type] ?? '')}
-                    {assessment.level && ` · ${assessment.level}`}
-                </p>
-                {assessment.description && (
-                    <p className="mt-4 max-w-prose whitespace-pre-line">
-                        {assessment.description}
-                    </p>
-                )}
-            </header>
-            <ul className="grid max-w-prose list-disc gap-1 pl-5">
-                {rules.map((rule) => (
-                    <li key={String(rule)}>{rule}</li>
-                ))}
-            </ul>
-            {assessment.is_locked ? (
-                <div className="flex flex-wrap items-center gap-4">
-                    <p>{t('This test is part of a paid plan.')}</p>
-                    <Button asChild>
-                        <Link href={pricing()}>{t('See plans')}</Link>
-                    </Button>
-                </div>
-            ) : (
-                <Button
-                    size="lg"
-                    className="justify-self-start"
-                    disabled={
-                        processing ||
-                        (left === 0 && !assessment.has_open_attempt)
-                    }
-                    onClick={() =>
-                        router.post(
-                            start(assessment.id),
-                            {},
-                            {
-                                onStart: () => setProcessing(true),
-                                onFinish: () => setProcessing(false),
-                            },
-                        )
-                    }
-                >
-                    {assessment.has_open_attempt
-                        ? t('Continue test')
-                        : t('Start test')}
-                </Button>
-            )}
+            <PageBand
+                back={{ href: index(), label: t('Tests') }}
+                title={assessment.title}
+                description={assessment.description}
+                mood="idle"
+                actions={
+                    assessment.is_locked ? (
+                        <>
+                            <p>{t('This test is part of a paid plan.')}</p>
+                            <Button variant="ink" asChild>
+                                <Link href={pricing()}>{t('See plans')}</Link>
+                            </Button>
+                        </>
+                    ) : (
+                        <Button
+                            size="lg"
+                            variant="ink"
+                            disabled={
+                                processing ||
+                                (left === 0 && !assessment.has_open_attempt)
+                            }
+                            onClick={() =>
+                                router.post(
+                                    start(assessment.id),
+                                    {},
+                                    {
+                                        onStart: () => setProcessing(true),
+                                        onFinish: () => setProcessing(false),
+                                    },
+                                )
+                            }
+                        >
+                            {assessment.has_open_attempt
+                                ? t('Continue test')
+                                : t('Start test')}
+                        </Button>
+                    )
+                }
+            />
+            <section>
+                <h2 className="mb-4 text-2xl font-extrabold tracking-tight">
+                    {t('Before you start')}
+                </h2>
+                <ul className="grid max-w-prose gap-3 text-lg">
+                    {rules.map(({ icon: Icon, text }) => (
+                        <li key={text} className="flex items-center gap-3">
+                            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-tone text-ink">
+                                <Icon className="size-5" aria-hidden />
+                            </span>
+                            {text}
+                        </li>
+                    ))}
+                </ul>
+            </section>
             {results.length > 0 && (
-                <section>
-                    <h2 className="mb-3 text-lg font-semibold">
-                        {t('Earlier results')}
-                    </h2>
-                    <ul className="divide-y overflow-hidden rounded-lg border">
-                        {results.map((result) => (
-                            <li key={result.id}>
-                                <Link
-                                    href={attemptRoute(result.id)}
-                                    className="flex justify-between gap-4 px-4 py-3 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
-                                >
-                                    <span className="text-sm text-muted-foreground">
-                                        {formatDate(result.submitted_at)}
-                                    </span>
-                                    <span className="font-medium tabular-nums">
-                                        {result.recommended_level ??
-                                            `${result.score_percent}% · ${result.is_passed ? t('Passed') : t('Not passed yet')}`}
-                                    </span>
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                </section>
+                <ResultList
+                    items={results.map((result) => ({
+                        id: result.id,
+                        href: attemptRoute(result.id),
+                        title: formatDate(result.submitted_at),
+                        score:
+                            result.recommended_level ??
+                            `${result.score_percent}% · ${result.is_passed ? t('Passed') : t('Not passed yet')}`,
+                    }))}
+                />
             )}
         </div>
     );

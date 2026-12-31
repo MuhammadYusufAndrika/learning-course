@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/l10n.dart';
 import '../../../core/widgets/common.dart';
@@ -19,11 +20,16 @@ class HistoryPage extends ConsumerWidget {
       onRetry: () => ref.invalidate(conversationHistoryProvider),
       builder: (page) => PageScaffold(
         title: title,
-        spacing: 0,
+        spacing: 12,
         onEnd: ref.read(conversationHistoryProvider.notifier).loadMore,
         onRefresh: () => ref.refresh(conversationHistoryProvider.future),
         children: [
-          if (page.items.isEmpty) Muted(context.t('You have not talked with a tutor yet.')),
+          if (page.items.isEmpty)
+            EmptyNote(
+              context.t('You have not talked with a tutor yet.'),
+              action: context.t('Start talking'),
+              onAction: () => context.go('/tutor'),
+            ),
           for (final item in page.items) ConversationTile(item, key: ValueKey(item.id)),
         ],
       ),

@@ -18,7 +18,6 @@ export default function NotificationSettings({
     return (
         <>
             <Head title={t('Notifications')} />
-            <h1 className="sr-only">{t('Notifications')}</h1>
             <div className="space-y-6">
                 <Heading
                     variant="small"
@@ -29,7 +28,7 @@ export default function NotificationSettings({
                 />
                 <table className="w-full max-w-lg text-left">
                     <thead>
-                        <tr className="border-b text-sm text-muted-foreground">
+                        <tr className="border-b-2 text-muted-foreground">
                             <th className="py-2 font-medium">{t('Message')}</th>
                             <th className="px-3 py-2 text-center font-medium">
                                 {t('Email')}
@@ -69,7 +68,7 @@ export default function NotificationSettings({
                                                         },
                                                     )
                                                 }
-                                                className="size-4 accent-primary"
+                                                className="size-5 accent-primary"
                                             />
                                         )}
                                     </td>

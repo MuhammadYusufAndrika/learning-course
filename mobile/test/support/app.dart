@@ -245,8 +245,12 @@ Map<String, Handler> signedInRoutes() => {
 class TestApp {
   TestApp._(this.server, this.tokens, this.store, this.preferences);
 
-  static Future<TestApp> create({bool signedIn = true, Map<String, Handler>? routes}) async {
-    SharedPreferences.setMockInitialValues({'language': 'id'});
+  static Future<TestApp> create({
+    bool signedIn = true,
+    bool isDark = false,
+    Map<String, Handler>? routes,
+  }) async {
+    SharedPreferences.setMockInitialValues({'language': 'id', if (isDark) 'appearance': 'dark'});
     // Isi cache dari tes sebelumnya terikat pada jam palsu tes itu.
     rootBundle.clear();
 
@@ -279,7 +283,20 @@ class TestApp {
     addTearDown(tester.view.reset);
     addTearDown(container.dispose);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    // Suara ponsel tidak ada di pengujian.
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('flutter_tts'),
+      (_) async => 1,
+    );
     await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const App()));
+    await settle(tester);
+  }
+
+  /// Menggulir sampai terlihat, lalu mengetuknya.
+  Future<void> tap(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pump();
+    await tester.tap(finder);
     await settle(tester);
   }
 

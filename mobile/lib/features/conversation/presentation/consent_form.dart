@@ -36,13 +36,7 @@ class _ConsentFormState extends ConsumerState<ConsentForm> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        Text(
-          context.t('Your voice and your privacy'),
-          style: context.texts.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: context.colors.onPrimaryContainer,
-          ),
-        ),
+        Text(context.t('Your voice and your privacy'), style: context.texts.titleLarge),
         Text(
           context.t(
             'The tutor is an AI, not a person. It can make mistakes. Do not share secrets while you talk.',

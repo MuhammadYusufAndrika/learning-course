@@ -1,3 +1,4 @@
+import { Lightbulb } from 'lucide-react';
 import type { Span, TextBlock } from '@/types';
 
 function Spans({ spans = [] }: { spans?: Span[] }) {
@@ -14,25 +15,35 @@ function Spans({ spans = [] }: { spans?: Span[] }) {
     });
 }
 
+/** Hal yang perlu diingat. */
+export function Note({ children }: { children: React.ReactNode }) {
+    return (
+        <div className="flex max-w-prose gap-3 rounded-2xl bg-sun-soft px-4 py-3.5 text-lg whitespace-pre-line">
+            <Lightbulb
+                className="mt-0.5 size-6 shrink-0 text-sun-strong"
+                aria-hidden
+            />
+            <p>{children}</p>
+        </div>
+    );
+}
+
 export default function RichText({ blocks }: { blocks: TextBlock[] }) {
     return (
-        <div className="grid max-w-prose gap-4 leading-relaxed">
+        <div className="grid max-w-prose gap-4 text-lg leading-relaxed">
             {blocks.map((block, i) => {
                 switch (block.type) {
                     case 'heading':
                         return (
-                            <h3 key={i} className="mt-2 text-lg font-semibold">
+                            <h3 key={i} className="mt-2 text-xl font-bold">
                                 <Spans spans={block.spans} />
                             </h3>
                         );
                     case 'note':
                         return (
-                            <p
-                                key={i}
-                                className="rounded-md bg-accent px-4 py-3"
-                            >
+                            <Note key={i}>
                                 <Spans spans={block.spans} />
-                            </p>
+                            </Note>
                         );
                     case 'list': {
                         const List = block.ordered ? 'ol' : 'ul';
@@ -40,7 +51,7 @@ export default function RichText({ blocks }: { blocks: TextBlock[] }) {
                         return (
                             <List
                                 key={i}
-                                className={`grid gap-1 pl-5 ${block.ordered ? 'list-decimal' : 'list-disc'}`}
+                                className={`grid gap-1.5 pl-6 marker:font-bold marker:text-tone-strong ${block.ordered ? 'list-decimal' : 'list-disc'}`}
                             >
                                 {block.items?.map((item, j) => (
                                     <li key={j}>
@@ -57,12 +68,12 @@ export default function RichText({ blocks }: { blocks: TextBlock[] }) {
                             <div key={i} className="overflow-x-auto">
                                 <table className="w-full text-left">
                                     <thead>
-                                        <tr className="border-b">
+                                        <tr className="bg-tone-soft [&>th]:px-4 [&>th:first-child]:rounded-l-xl [&>th:last-child]:rounded-r-xl">
                                             {head?.map((cell, j) => (
                                                 <th
                                                     key={j}
                                                     scope="col"
-                                                    className="py-2 pr-6 font-semibold"
+                                                    className="py-2.5 font-display font-bold"
                                                 >
                                                     <Spans spans={cell} />
                                                 </th>
@@ -75,7 +86,7 @@ export default function RichText({ blocks }: { blocks: TextBlock[] }) {
                                                 {row.map((cell, k) => (
                                                     <td
                                                         key={k}
-                                                        className="py-2 pr-6"
+                                                        className="px-4 py-2.5"
                                                     >
                                                         <Spans spans={cell} />
                                                     </td>

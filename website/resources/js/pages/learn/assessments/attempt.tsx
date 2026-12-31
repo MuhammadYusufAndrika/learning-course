@@ -1,14 +1,17 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 import ProgressBar from '@/components/learn/progress-bar';
-import QuestionCard from '@/components/practice/question-card';
-import { isAnswered } from '@/components/practice/question-input';
-import SubmitBar from '@/components/practice/submit-bar';
+import { Note } from '@/components/learn/rich-text';
+import LetterRain from '@/components/letter-rain';
+import PageBand from '@/components/page-band';
+import AnswerList from '@/components/practice/answer-list';
+import QuestionStepper from '@/components/practice/question-stepper';
 import { Button } from '@/components/ui/button';
 import { useAutosave } from '@/hooks/use-autosave';
 import { useCountdown } from '@/hooks/use-countdown';
 import { useFreshProps } from '@/hooks/use-fresh-props';
 import { clock, useT } from '@/lib/i18n';
+import { levelTone } from '@/lib/tones';
 import { cn } from '@/lib/utils';
 import { index as learn, level as levelRoute } from '@/routes/learn';
 import { submit } from '@/routes/learn/assessment-attempts';
@@ -25,11 +28,8 @@ export default function AssessmentAttemptPage({
     const isFresh = useFreshProps(['attempt']);
 
     return (
-        <div className="grid gap-8">
+        <div className="mx-auto grid max-w-4xl gap-10">
             <Head title={attempt.assessment.title} />
-            <h1 className="text-2xl font-semibold tracking-tight">
-                {attempt.assessment.title}
-            </h1>
             {attempt.status === 'in_progress' ? (
                 isFresh && <Questions attempt={attempt} />
             ) : (
@@ -70,51 +70,44 @@ function Questions({ attempt }: { attempt: AssessmentAttempt }) {
 
     return (
         <>
-            <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-4 border-b bg-background px-4 py-3">
-                <p
-                    role="timer"
-                    aria-label={t('Time left')}
-                    className={cn(
-                        'text-xl font-semibold tabular-nums',
-                        left <= 60 && 'text-die',
-                    )}
-                >
-                    {clock(left)}
-                </p>
-                <p
-                    role="status"
-                    className={cn(
-                        'text-sm text-muted-foreground',
-                        state === 'failed' && 'text-die',
-                    )}
-                >
-                    {state === 'failed'
-                        ? t('Not saved yet. Trying again.')
-                        : state === 'saving'
-                          ? t('Saving')
-                          : t('Answers saved')}
-                </p>
+            <div className="sticky top-0 z-10 bg-background pt-6">
+                <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-x-6 gap-y-2 pb-3">
+                    <h1 className="text-xl font-bold">
+                        {attempt.assessment.title}
+                    </h1>
+                    <div className="flex items-center gap-4">
+                        <p
+                            role="status"
+                            className={cn(
+                                'text-sm text-muted-foreground',
+                                state === 'failed' && 'font-semibold text-die',
+                            )}
+                        >
+                            {state === 'failed'
+                                ? t('Not saved yet. Trying again.')
+                                : state === 'saving'
+                                  ? t('Saving')
+                                  : t('Answers saved')}
+                        </p>
+                        <p
+                            role="timer"
+                            aria-label={t('Time left')}
+                            className={cn(
+                                'rounded-xl bg-tone px-3 py-1.5 font-display text-xl font-extrabold text-ink tabular-nums',
+                                left <= 60 && 'tone-coral',
+                            )}
+                        >
+                            {clock(left)}
+                        </p>
+                    </div>
+                </div>
             </div>
-            <ol className="grid gap-12">
-                {attempt.questions.map((question, i) => (
-                    <QuestionCard
-                        key={question.id}
-                        question={question}
-                        number={i + 1}
-                        answer={answers[question.id] ?? {}}
-                        onChange={(answer) => setAnswer(question.id, answer)}
-                    />
-                ))}
-            </ol>
-            <SubmitBar
-                answered={
-                    attempt.questions.filter((question) =>
-                        isAnswered(question, answers[question.id]),
-                    ).length
-                }
-                total={attempt.questions.length}
+            <QuestionStepper
+                questions={attempt.questions}
+                answers={answers}
                 processing={processing}
-                label={t('Finish test')}
+                submitLabel={t('Finish test')}
+                onAnswer={setAnswer}
                 onSubmit={send}
             />
         </>
@@ -132,51 +125,53 @@ function Result({
 
     return (
         <>
-            {attempt.status === 'expired' && (
-                <p className="rounded-lg bg-accent px-4 py-3 text-sm">
-                    {t(
-                        'The time ran out. Only the answers saved before that were counted.',
-                    )}
-                </p>
-            )}
             {isPlacement ? (
                 <Placement attempt={attempt} />
             ) : (
-                <section className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-accent p-6 text-accent-foreground">
-                    <div>
-                        <p className="text-sm">
-                            {attempt.is_passed
-                                ? t('Passed')
+                <>
+                    {attempt.is_passed && <LetterRain />}
+                    <PageBand
+                        className={attempt.is_passed ? 'tone-mint' : 'tone-sun'}
+                        mood={attempt.is_passed ? 'happy' : 'think'}
+                        back={{
+                            href: show(attempt.assessment.id),
+                            label: attempt.assessment.title,
+                        }}
+                        title={
+                            attempt.is_passed
+                                ? t('You passed!')
                                 : t('Not passed yet. You need :percent%.', {
                                       percent: attempt.assessment.passing_score,
-                                  })}
-                        </p>
-                        <p className="text-4xl font-semibold">
-                            {attempt.score_percent}%
-                        </p>
-                    </div>
-                    <Button variant="outline" asChild>
-                        <Link href={show(attempt.assessment.id)}>
-                            {t('Back to the test page')}
-                        </Link>
-                    </Button>
-                </section>
+                                  })
+                        }
+                        description={
+                            <p className="font-display text-7xl leading-none font-extrabold tracking-tight">
+                                <span className="sr-only">
+                                    {t('Your score')}:{' '}
+                                </span>
+                                {attempt.score_percent}%
+                            </p>
+                        }
+                        actions={
+                            <Button size="lg" variant="ink" asChild>
+                                <Link href={show(attempt.assessment.id)}>
+                                    {t('Back to the test page')}
+                                </Link>
+                            </Button>
+                        }
+                    />
+                </>
             )}
-            <section>
-                <h2 className="mb-6 text-lg font-semibold">
-                    {t('Your answers')}
-                </h2>
-                <ol className="grid gap-12">
-                    {attempt.questions.map((question, i) => (
-                        <QuestionCard
-                            key={question.id}
-                            question={question}
-                            number={i + 1}
-                            answer={question.answer}
-                        />
-                    ))}
-                </ol>
-            </section>
+            {attempt.status === 'expired' && (
+                <div className="mx-auto w-full max-w-2xl">
+                    <Note>
+                        {t(
+                            'The time ran out. Only the answers saved before that were counted.',
+                        )}
+                    </Note>
+                </div>
+            )}
+            <AnswerList questions={attempt.questions} />
         </>
     );
 }
@@ -186,50 +181,71 @@ function Placement({ attempt }: { attempt: AssessmentAttempt }) {
     const level = attempt.recommended_level;
 
     return (
-        <section className="grid gap-6 rounded-2xl bg-accent p-6 text-accent-foreground md:grid-cols-2">
-            <div>
-                <p className="text-sm">{t('Suggested level')}</p>
-                <p className="text-5xl font-semibold">{level}</p>
-                <p className="mt-3 max-w-prose text-sm">
-                    {t(
-                        'This is an estimate to help you begin, not an official certificate. It does not test speaking or listening.',
+        <>
+            <LetterRain />
+            <PageBand
+                className={levelTone(level)}
+                mood="happy"
+                title={t('Suggested level')}
+                description={
+                    <>
+                        <p className="font-display text-8xl leading-none font-extrabold tracking-tighter text-ink">
+                            {level}
+                        </p>
+                        <p className="mt-4 text-base">
+                            {t(
+                                'This is an estimate to help you begin, not an official certificate. It does not test speaking or listening.',
+                            )}
+                        </p>
+                    </>
+                }
+                actions={
+                    <Button
+                        size="lg"
+                        variant="ink"
+                        onClick={() =>
+                            router.put(
+                                levelRoute(),
+                                { level },
+                                { onSuccess: () => router.visit(learn()) },
+                            )
+                        }
+                    >
+                        {t('Learn at level :level', { level: level ?? '' })}
+                    </Button>
+                }
+            />
+            <section className="mx-auto w-full max-w-2xl">
+                <h2 className="mb-5 text-2xl font-extrabold tracking-tight">
+                    {t('Score per level')}
+                </h2>
+                <dl className="grid gap-4">
+                    {Object.entries(attempt.level_scores ?? {}).map(
+                        ([code, percent]) => (
+                            <div
+                                key={code}
+                                className={cn(
+                                    levelTone(code),
+                                    'grid grid-cols-[3.5rem_1fr_3rem] items-center gap-3',
+                                )}
+                            >
+                                <dt className="rounded-lg bg-tone py-1 text-center font-display text-lg font-bold text-ink">
+                                    {code}
+                                </dt>
+                                <dd className="contents">
+                                    <ProgressBar
+                                        percent={percent}
+                                        label={code}
+                                    />
+                                    <span className="text-right font-semibold tabular-nums">
+                                        {percent}%
+                                    </span>
+                                </dd>
+                            </div>
+                        ),
                     )}
-                </p>
-                <Button
-                    className="mt-5"
-                    onClick={() =>
-                        router.put(
-                            levelRoute(),
-                            { level },
-                            { onSuccess: () => router.visit(learn()) },
-                        )
-                    }
-                >
-                    {t('Learn at level :level', { level: level ?? '' })}
-                </Button>
-            </div>
-            <dl className="grid content-start gap-3">
-                {Object.entries(attempt.level_scores ?? {}).map(
-                    ([code, percent]) => (
-                        <div
-                            key={code}
-                            className="grid grid-cols-[2.5rem_1fr_3rem] items-center gap-3"
-                        >
-                            <dt className="font-medium">{code}</dt>
-                            <dd className="contents">
-                                <ProgressBar
-                                    percent={percent}
-                                    label={code}
-                                    className="bg-background"
-                                />
-                                <span className="text-right text-sm tabular-nums">
-                                    {percent}%
-                                </span>
-                            </dd>
-                        </div>
-                    ),
-                )}
-            </dl>
-        </section>
+                </dl>
+            </section>
+        </>
     );
 }

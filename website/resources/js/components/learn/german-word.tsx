@@ -17,7 +17,7 @@ export default function GermanWord({
     className?: string;
 }) {
     return (
-        <span lang="de" className={cn('font-semibold', className)}>
+        <span lang="de" className={cn('font-display font-bold', className)}>
             {article && (
                 <span className={cn('mr-[0.3em]', colors[article])}>
                     {article}

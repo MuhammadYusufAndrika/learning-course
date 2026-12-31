@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import SessionList from '@/components/conversation/session-list';
 import Pager from '@/components/pager';
+import PageBand from '@/components/page-band';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/lib/i18n';
 import { index } from '@/routes/learn/conversation';
@@ -16,18 +17,19 @@ export default function ConversationHistory({
     const t = useT();
 
     return (
-        <div className="grid gap-6">
+        <div className="grid gap-8">
             <Head title={t('Your conversations')} />
-            <div className="flex flex-wrap items-center justify-between gap-4">
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    {t('Your conversations')}
-                </h1>
-                <Button asChild>
-                    <Link href={index()}>{t('Talk again')}</Link>
-                </Button>
-            </div>
+            <PageBand
+                back={{ href: index(), label: t('AI Tutor') }}
+                title={t('Your conversations')}
+                actions={
+                    <Button size="lg" variant="ink" asChild>
+                        <Link href={index()}>{t('Talk again')}</Link>
+                    </Button>
+                }
+            />
             {sessions.data.length === 0 ? (
-                <p className="text-muted-foreground">
+                <p className="text-lg">
                     {t('You have not talked with a tutor yet.')}
                 </p>
             ) : (

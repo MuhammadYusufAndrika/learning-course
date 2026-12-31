@@ -5,12 +5,15 @@ import 'package:go_router/go_router.dart';
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/mascot.dart';
+import '../../../core/widgets/progress_ring.dart';
 import '../../auth/application/auth_state.dart';
 import '../../learning/data/course.dart';
 import '../../learning/presentation/lesson_tile.dart';
 import '../../notification/application/inbox.dart';
 import '../../progress/presentation/activity_list.dart';
 import '../application/dashboard.dart';
+import 'article_game.dart';
 import 'quota_note.dart';
 
 class HomePage extends ConsumerWidget {
@@ -21,93 +24,111 @@ class HomePage extends ConsumerWidget {
     title: context.t('Home'),
     value: ref.watch(dashboardProvider),
     onRetry: () => ref.invalidate(dashboardProvider),
-    builder: (data) => PageScaffold(
-      title: context.t('Hallo, :name', {'name': ref.watch(userProvider)?.name ?? ''}),
-      actions: const [_InboxButton()],
-      onRefresh: () async {
-        await ref.read(authProvider.notifier).reload();
-        ref.invalidate(unreadCountProvider);
+    builder: (data) {
+      final next = data.nextLesson;
+      final hasGoal = data.summary.secondsToday >= data.summary.dailyGoalMinutes * 60;
 
-        return ref.refresh(dashboardProvider.future);
-      },
-      children: [
-        if (ref.watch(userProvider)?.isEmailVerified == false)
-          Panel(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(context.t('Please confirm your email address, so you can recover your account.')),
-                const ResendButton(),
-              ],
-            ),
+      return PageScaffold(
+        title: context.t('Hallo, :name', {'name': ref.watch(userProvider)?.name ?? ''}),
+        actions: const [_InboxButton()],
+        band: Band(
+          overline: next == null ? null : (next.courseTitle ?? context.t('Up next')),
+          heading: next?.title ?? context.t('What do you want to learn today?'),
+          mood: hasGoal ? Mood.happy : Mood.idle,
+          child: FilledButton(
+            style: AppTheme.onTone,
+            onPressed: () => next == null ? context.go('/learn') : context.push('/lessons/${next.id}'),
+            child: Text(context.t(next == null ? 'See courses' : 'Continue learning')),
           ),
-        _NextLesson(data.nextLesson),
-        _Today(data.summary),
-        LinkGroup(
-          children: [
-            ListTile(
-              leading: const Icon(Icons.mic_none),
-              title: Text(context.t('Talk with an AI tutor')),
-              subtitle: QuotaNote(data.quota, showsAction: false),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.go('/tutor'),
-            ),
-            if (data.rewards case final rewards?)
-              ListTile(
-                leading: const Icon(Icons.emoji_events_outlined),
-                title: Text(context.t('XP level :level', {'level': rewards.level})),
-                subtitle: Text(
-                  [
-                    context.t(':count XP', {'count': context.number(rewards.xp)}),
-                    context.t(':count achievements', {'count': rewards.achievementsEarned}),
-                  ].join(' · '),
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push('/progress'),
-              ),
-            if (data.words.due > 0)
-              ListTile(
-                leading: const Icon(Icons.style_outlined),
-                title: Text(context.t(':count words are ready for review', {'count': data.words.due})),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push('/cards/review'),
-              ),
-          ],
         ),
-        if (data.recommended.isNotEmpty)
-          Section(
-            title: context.t(data.nextLesson == null ? 'Good lessons to start with' : 'After that'),
-            child: LinkGroup(
-              children: [
-                for (final (i, lesson) in data.recommended.indexed)
-                  LessonTile(lesson, number: i + 1, showCourse: true),
-              ],
+        onRefresh: () async {
+          await ref.read(authProvider.notifier).reload();
+          ref.invalidate(unreadCountProvider);
+
+          return ref.refresh(dashboardProvider.future);
+        },
+        spacing: 28,
+        children: [
+          if (ref.watch(userProvider)?.isEmailVerified == false)
+            Panel(
+              tone: Tone.sky,
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(context.t('Please confirm your email address, so you can recover your account.')),
+                  const ResendButton(),
+                ],
+              ),
             ),
-          ),
-        Section(
-          title: context.t('Recent activity'),
-          trailing: TextButton(
-            onPressed: () => context.push('/progress'),
-            child: Text(context.t('Progress')),
-          ),
-          child: Column(
+          _Today(data.summary),
+          const ArticleGame(),
+          Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
             children: [
-              ActivityList(data.activities),
-              if (data.latestTest case (:final id, :final title, :final percent))
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text('${context.t('Latest test')}: $title'),
-                  trailing: Text('${percent ?? 0}%'),
-                  onTap: () => context.push('/assessment-attempts/$id'),
+              _Shortcut(
+                tone: Tone.coral,
+                icon: Icons.graphic_eq,
+                title: context.t('Talk with an AI tutor'),
+                action: context.t('Start talking'),
+                onTap: () => context.go('/tutor'),
+                child: QuotaNote(data.quota, showsAction: false, isOnTone: true),
+              ),
+              if (data.words.due > 0)
+                _Shortcut(
+                  tone: Tone.mint,
+                  icon: Icons.style,
+                  title: context.t(':count words are ready for review', {'count': data.words.due}),
+                  action: context.t('Review now'),
+                  onTap: () => context.push('/cards/review'),
+                  child: Text(context.t('A few cards a day keep the words with you.')),
+                ),
+              if (data.rewards case final rewards?)
+                LinkCard(
+                  leading: const ToneBadge(icon: Icons.emoji_events, tone: Tone.peach),
+                  title: context.t('XP level :level', {'level': rewards.level}),
+                  detail: [
+                    context.t(':count XP', {'count': context.number(rewards.xp)}),
+                    context.t(':count achievements', {'count': rewards.achievementsEarned}),
+                  ].join(' · '),
+                  onTap: () => context.push('/progress'),
                 ),
             ],
           ),
-        ),
-      ],
-    ),
+          if (data.recommended.isNotEmpty)
+            ToneScope(
+              tone: Tone.sky,
+              child: Section(
+                title: context.t(next == null ? 'Good lessons to start with' : 'After that'),
+                child: LessonList(data.recommended, showsCourse: true),
+              ),
+            ),
+          Section(
+            title: context.t('Recent activity'),
+            trailing: TextButton(
+              onPressed: () => context.push('/progress'),
+              child: Text(context.t('Progress')),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                ActivityList(data.activities),
+                if (data.latestTest case (:final id, :final title, :final percent))
+                  LinkCard(
+                    leading: const ToneBadge(icon: Icons.fact_check, tone: Tone.lilac),
+                    title: title,
+                    detail: context.t('Latest test'),
+                    trailing: Text('${percent ?? 0}%', style: context.texts.titleLarge),
+                    onTap: () => context.push('/assessment-attempts/$id'),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      );
+    },
   );
 }
 
@@ -127,7 +148,9 @@ class _InboxButton extends ConsumerWidget {
           child: Badge.count(
             count: unread,
             isLabelVisible: unread > 0,
-            child: const Icon(Icons.notifications_none),
+            backgroundColor: AppTheme.of(Brightness.light).colorScheme.error,
+            textColor: Colors.white,
+            child: const Icon(Icons.notifications),
           ),
         ),
       ),
@@ -135,42 +158,7 @@ class _InboxButton extends ConsumerWidget {
   }
 }
 
-class _NextLesson extends StatelessWidget {
-  const _NextLesson(this.lesson);
-
-  final LessonSummary? lesson;
-
-  @override
-  Widget build(BuildContext context) {
-    final onColor = context.colors.onPrimary;
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: context.colors.primary, borderRadius: BorderRadius.circular(16)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 4,
-        children: [
-          Text(lesson?.courseTitle ?? context.t('No lesson in progress'), style: TextStyle(color: onColor)),
-          Text(
-            lesson?.title ?? context.t('Choose a course to begin'),
-            style: context.texts.titleLarge?.copyWith(color: onColor, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 12),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: context.colors.surface,
-              foregroundColor: context.colors.onSurface,
-            ),
-            onPressed: () => lesson == null ? context.go('/learn') : context.push('/lessons/${lesson!.id}'),
-            child: Text(context.t(lesson == null ? 'See courses' : 'Continue learning')),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
+/// Target hari ini dan hari belajar yang beruntun.
 class _Today extends StatelessWidget {
   const _Today(this.summary);
 
@@ -178,49 +166,50 @@ class _Today extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final goal = summary.dailyGoalMinutes * 60;
-    final strong = context.texts.titleLarge?.copyWith(fontWeight: FontWeight.w600);
+    final percent = (summary.secondsToday * 100 ~/ (summary.dailyGoalMinutes * 60)).clamp(0, 100);
+    final hasStreak = summary.streakDays > 0;
 
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 20,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 4,
-            children: [
-              Muted(context.t('Studied today')),
-              Text(context.duration(summary.secondsToday), style: strong),
-              PercentBar(
-                percent: (summary.secondsToday * 100 ~/ goal).clamp(0, 100),
-                label: context.t('Daily goal'),
-              ),
-              Muted(
-                context.t('Goal: :count min', {'count': summary.dailyGoalMinutes}),
-                style: context.texts.bodySmall,
-              ),
-            ],
-          ),
-        ),
+        ProgressRing(percent: percent, label: context.t('Daily goal')),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 4,
             children: [
-              Muted(context.t('Days in a row')),
-              Row(
-                spacing: 4,
-                children: [
-                  Text('${summary.streakDays}', style: strong),
-                  if (summary.streakDays > 0) Icon(Icons.local_fire_department, color: context.words.die),
-                ],
+              Text(
+                context.t(percent >= 100 ? 'Today’s goal reached' : 'Studied today'),
+                style: context.texts.titleLarge,
               ),
               Muted(
-                summary.currentLevel == null
-                    ? context.t('No level chosen yet')
-                    : context.t('Level :level', {'level': summary.currentLevel!}),
-                style: context.texts.bodySmall,
+                context.t(':time of :count min', {
+                  'time': context.duration(summary.secondsToday),
+                  'count': summary.dailyGoalMinutes,
+                }),
+              ),
+              const SizedBox(height: 4),
+              Container(
+                padding: const EdgeInsets.fromLTRB(8, 5, 12, 5),
+                decoration: BoxDecoration(
+                  color: hasStreak ? context.tone(Tone.peach).bright : context.colors.surfaceContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 6,
+                  children: [
+                    Icon(Icons.local_fire_department, size: 20, color: hasStreak ? ink : context.muted),
+                    Flexible(
+                      child: Text(
+                        hasStreak
+                            ? context.t(':count-day streak', {'count': summary.streakDays})
+                            : context.t('Study today to start a streak'),
+                        style: context.texts.titleSmall?.copyWith(color: hasStreak ? ink : context.muted),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -228,4 +217,53 @@ class _Today extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Bidang berwarna menuju satu kegiatan.
+class _Shortcut extends StatelessWidget {
+  const _Shortcut({
+    required this.tone,
+    required this.icon,
+    required this.title,
+    required this.action,
+    required this.onTap,
+    required this.child,
+  });
+
+  final Tone tone;
+  final IconData icon;
+  final String title;
+  final String action;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Panel(
+    tone: tone,
+    isBright: true,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 14,
+          children: [
+            Icon(icon, size: 34, color: ink),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Text(title, style: context.texts.titleLarge?.copyWith(color: ink)),
+                  child,
+                ],
+              ),
+            ),
+          ],
+        ),
+        FilledButton(style: AppTheme.paper, onPressed: onTap, child: Text(action)),
+      ],
+    ),
+  );
 }

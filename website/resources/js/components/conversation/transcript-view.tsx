@@ -25,7 +25,7 @@ export default function TranscriptView({
                 >
                     <p
                         className={cn(
-                            'mb-1 text-sm text-muted-foreground',
+                            'mb-1 px-1 font-display text-sm font-bold text-tone-strong',
                             line.speaker === 'user' && 'text-right',
                         )}
                     >
@@ -34,10 +34,10 @@ export default function TranscriptView({
                     <p
                         lang="de"
                         className={cn(
-                            'rounded-2xl px-4 py-2.5 break-words',
+                            'rounded-3xl px-4 py-3 text-lg leading-snug break-words',
                             line.speaker === 'user'
-                                ? 'rounded-tr-sm bg-primary text-primary-foreground'
-                                : 'rounded-tl-sm bg-muted',
+                                ? 'rounded-tr-md bg-primary text-primary-foreground'
+                                : 'rounded-tl-md bg-tone-soft',
                         )}
                     >
                         {line.content}

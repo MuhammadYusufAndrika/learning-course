@@ -73,6 +73,8 @@ Teks ada di `assets/lang/id.json` dengan kalimat Inggris sebagai kuncinya, sama 
 
 Navigasi bawah: Beranda, Belajar, Tutor AI, Kosakata, Profil.
 
+Warna, huruf, dan bagian yang interaktif sama dengan website. Aturannya ada di [design-system.md](design-system.md).
+
 ## 5. Perilaku penting
 
 - **Token:** saat menerima 401, satu permintaan refresh berjalan dan permintaan lain menunggu hasilnya. Refresh token disimpan terenkripsi di perangkat.
@@ -124,7 +126,7 @@ Kedua file JSON dan `key.properties` sudah diabaikan Git.
 
 ## 9. Pengujian
 
-`flutter test` menjalankan aplikasi dengan server dan toko tiruan yang hanya ada di folder `test/`: token, antrean offline, pembelian, login, onboarding, halaman paket, progress, dan analitik, termasuk huruf 2 kali lebih besar, kontras, dan ukuran tombol.
+`flutter test` menjalankan aplikasi dengan server dan toko tiruan yang hanya ada di folder `test/`: token, antrean offline, pembelian, login, onboarding, latihan, kartu kosakata, halaman paket, progress, dan analitik. Semua halaman juga dibuka dengan huruf 2 kali lebih besar, di tampilan terang dan gelap, untuk memeriksa kontras dan ukuran tombol.
 
 Yang hanya bisa dipastikan dengan akun dan perangkat asli:
 

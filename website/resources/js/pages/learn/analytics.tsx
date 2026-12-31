@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import DayChart from '@/components/day-chart';
+import FactList from '@/components/learn/fact-list';
 import ProgressTabs from '@/components/learn/progress-tabs';
 import ScoreRows from '@/components/learn/score-rows';
 import RangeNav from '@/components/range-nav';
@@ -24,29 +25,33 @@ export default function Analytics({
     const t = useT();
     const duration = useDuration();
     const number = useNumber();
-    const facts: [string, string, string?][] = [
-        ['Study time', duration(totals.seconds)],
-        [
-            'Days with activity',
-            t(':count of :total', { count: totals.active_days, total: range }),
-        ],
-        ['Lessons finished', number(totals.lessons)],
-        ['Exercises finished', number(totals.exercises)],
-        ['Tests taken', number(totals.assessments)],
-        [
-            'Conversations with the AI tutor',
-            number(totals.conversations),
-            totals.conversations > 0
-                ? duration(totals.conversation_seconds)
-                : undefined,
-        ],
+    const facts = [
+        { label: 'Study time', value: duration(totals.seconds) },
+        {
+            label: 'Days with activity',
+            value: t(':count of :total', {
+                count: totals.active_days,
+                total: range,
+            }),
+        },
+        { label: 'Lessons finished', value: number(totals.lessons) },
+        { label: 'Exercises finished', value: number(totals.exercises) },
+        { label: 'Tests taken', value: number(totals.assessments) },
+        {
+            label: 'Conversations with the AI tutor',
+            value: number(totals.conversations),
+            note:
+                totals.conversations > 0
+                    ? duration(totals.conversation_seconds)
+                    : undefined,
+        },
     ];
 
     return (
-        <div className="grid gap-10">
+        <div className="grid gap-12">
             <Head title={t('Analytics')} />
             <ProgressTabs active="analytics" />
-            <div className="grid gap-6">
+            <div className="grid gap-8">
                 {isFull ? (
                     <RangeNav
                         range={range}
@@ -54,30 +59,14 @@ export default function Analytics({
                         href={(days) => analytics({ query: { days } }).url}
                     />
                 ) : (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-muted-foreground">
                         {t('The last 7 days')}
                     </p>
                 )}
-                <dl className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-3">
-                    {facts.map(([label, value, note]) => (
-                        <div key={label}>
-                            <dt className="text-sm text-muted-foreground">
-                                {t(label)}
-                            </dt>
-                            <dd className="mt-1 text-2xl font-semibold">
-                                {value}
-                            </dd>
-                            {note && (
-                                <dd className="text-sm text-muted-foreground">
-                                    {note}
-                                </dd>
-                            )}
-                        </div>
-                    ))}
-                </dl>
+                <FactList facts={facts} className="lg:grid-cols-3" />
             </div>
             <section>
-                <h2 className="mb-5 text-lg font-semibold">
+                <h2 className="mb-5 text-2xl font-extrabold tracking-tight">
                     {t('Study time per day')}
                 </h2>
                 <DayChart
@@ -177,15 +166,15 @@ function Details({ details }: { details: AnalyticsDetails }) {
                 empty="No tests in this period."
                 isEmpty={details.assessments.length === 0}
             >
-                <ul className="divide-y rounded-lg border">
+                <ul className="divide-y-2 border-y-2">
                     {details.assessments.map((row) => (
                         <li
                             key={row.id}
-                            className="flex flex-wrap items-baseline justify-between gap-x-4 px-4 py-2.5 text-sm"
+                            className="flex flex-wrap items-baseline justify-between gap-x-4 py-3"
                         >
                             <Link
                                 href={attempt(row.id)}
-                                className="font-medium underline underline-offset-4"
+                                className="font-semibold text-primary underline-offset-4 hover:underline"
                             >
                                 {row.title}
                             </Link>
@@ -238,8 +227,10 @@ function Section({
 
     return (
         <section>
-            <h2 className="text-lg font-semibold">{t(title)}</h2>
-            <p className="mb-4 text-sm text-muted-foreground">
+            <h2 className="text-2xl font-extrabold tracking-tight">
+                {t(title)}
+            </h2>
+            <p className="mt-1 mb-5 text-muted-foreground">
                 {isEmpty ? t(empty) : note && t(note)}
             </p>
             {!isEmpty && children}
@@ -251,18 +242,18 @@ function Upgrade() {
     const t = useT();
 
     return (
-        <section className="grid gap-4 rounded-lg bg-accent p-6 text-accent-foreground">
+        <section className="grid gap-5 rounded-[2rem] bg-tone p-6 text-ink tone-lilac sm:p-8">
             <div>
-                <h2 className="text-lg font-semibold">
+                <h2 className="text-2xl font-extrabold tracking-tight">
                     {t('See what to practice next')}
                 </h2>
-                <p className="mt-1 max-w-prose text-sm">
+                <p className="mt-1.5 max-w-prose text-lg">
                     {t(
                         'Full analytics shows up to 90 days, your weakest grammar topics, scores for each kind of exercise and speaking skill, and how well you know your vocabulary.',
                     )}
                 </p>
             </div>
-            <Button className="w-fit" asChild>
+            <Button size="lg" variant="ink" className="w-fit" asChild>
                 <Link href={pricing()}>{t('See plans')}</Link>
             </Button>
         </section>

@@ -15,19 +15,19 @@ export default function SessionList({
     const formatDate = useFormatDate();
 
     return (
-        <ul className="divide-y overflow-hidden rounded-lg border">
+        <ul className="divide-y-2 border-y-2">
             {sessions.map((session) => (
                 <li key={session.id}>
                     <Link
                         href={show(session.id)}
-                        className="flex items-center gap-3 px-4 py-3 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+                        className="flex items-center gap-4 rounded-lg px-2 py-3.5 hover:bg-tone-soft focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
                         <TutorAvatar
                             tutor={session.tutor}
-                            className="size-10 text-sm"
+                            className="size-12"
                         />
                         <div className="min-w-0 flex-1">
-                            <p className="truncate font-medium">
+                            <p className="truncate font-display text-lg font-semibold">
                                 {session.scenario?.title ??
                                     t(conversationModes[session.mode].label)}
                             </p>

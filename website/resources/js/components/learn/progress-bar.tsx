@@ -17,12 +17,12 @@ export default function ProgressBar({
             aria-valuemin={0}
             aria-valuemax={100}
             className={cn(
-                'h-2 overflow-hidden rounded-full bg-muted',
+                'h-3 overflow-hidden rounded-full bg-tone-soft [--fill:color-mix(in_oklab,var(--tone)_72%,var(--tone-strong))]',
                 className,
             )}
         >
             <div
-                className="h-full rounded-full bg-primary"
+                className="h-full rounded-full bg-(--fill) transition-[width] duration-700 ease-out"
                 style={{ width: `${percent}%` }}
             />
         </div>

@@ -16,7 +16,8 @@ class HandleAppearance
      */
     public function handle(Request $request, Closure $next): Response
     {
-        View::share('appearance', $request->cookie('appearance') ?? 'system');
+        // Terang kecuali siswa memilih gelap sendiri. Pengaturan perangkat sengaja tidak diikuti.
+        View::share('appearance', $request->cookie('appearance') === 'dark' ? 'dark' : 'light');
 
         return $next($request);
     }

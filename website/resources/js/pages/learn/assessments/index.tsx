@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
 import AssessmentLink from '@/components/learn/assessment-link';
+import PageBand from '@/components/page-band';
 import { useT } from '@/lib/i18n';
 import type { AssessmentSummary } from '@/types';
 
@@ -25,23 +26,28 @@ export default function AssessmentIndex({
     return (
         <div className="grid gap-10">
             <Head title={t('Tests')} />
-            <h1 className="text-2xl font-semibold tracking-tight">
-                {t('Tests')}
-            </h1>
-            {assessments.length === 0 && (
-                <p className="text-muted-foreground">
-                    {t('No tests are available yet.')}
-                </p>
-            )}
+            <PageBand
+                title={t('Tests')}
+                description={
+                    assessments.length === 0
+                        ? t('No tests are available yet.')
+                        : t(
+                              'See how far you have come. Mistakes are fine here.',
+                          )
+                }
+                mood="think"
+            />
             {groups
                 .filter(([, , items]) => items.length > 0)
                 .map(([title, description, items]) => (
                     <section key={title}>
-                        <h2 className="text-lg font-semibold">{t(title)}</h2>
-                        <p className="mb-3 text-muted-foreground">
+                        <h2 className="text-2xl font-extrabold tracking-tight">
+                            {t(title)}
+                        </h2>
+                        <p className="mt-1 mb-4 text-muted-foreground">
                             {t(description)}
                         </p>
-                        <div className="grid gap-2">
+                        <div className="grid gap-x-3 gap-y-4 sm:grid-cols-2">
                             {items.map((assessment) => (
                                 <AssessmentLink
                                     key={assessment.id}

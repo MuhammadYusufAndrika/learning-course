@@ -72,6 +72,29 @@ php artisan rewards:sync
 
 Laporan usaha ada di **Admin > Laporan**. Isi kurs dolar di halaman itu supaya margin tampil. Arti tiap angka ada di [analitik dan gamification](docs/analytics-and-gamification.md#5-laporan-usaha).
 
+### Akun contoh
+
+Untuk mencoba tiap peran dan paket di komputer sendiri:
+
+```powershell
+php artisan db:seed --class=DemoUsersSeeder
+```
+
+| Email | Peran atau paket | Yang bisa dibuka |
+|---|---|---|
+| `superadmin@example.com` | Super Admin | Semua halaman admin |
+| `konten@example.com` | Admin Konten | Course, lesson, latihan, dan tes |
+| `support@example.com` | Admin Support | Data siswa dan langganan |
+| `finance@example.com` | Admin Finance | Transaksi, langganan, laporan, dan biaya AI |
+| `free@example.com` | Siswa Free, level A1 | 5 menit bicara, sekali saja |
+| `basic@example.com` | Siswa Basic, level A1 | 30 menit bicara |
+| `pro@example.com` | Siswa Pro, level A2 | 75 menit bicara, analitik lengkap |
+| `premium@example.com` | Siswa Premium, level B1 | 150 menit bicara, analitik lengkap |
+| `belum-verifikasi@example.com` | Siswa, email belum diverifikasi | Belajar, tetapi belum mendapat menit bicara |
+| `ditangguhkan@example.com` | Siswa yang ditangguhkan | Tidak bisa masuk |
+
+Kata sandi semua akun sama, tertulis di `PASSWORD` dalam [DemoUsersSeeder.php](website/database/seeders/DemoUsersSeeder.php). Karena itu seeder ini menolak berjalan di luar lingkungan lokal; jangan buka website lokal ke internet selama akun ini ada. Paket berbayarnya berlaku satu bulan tanpa transaksi, dan menjalankan perintahnya lagi memulai paket yang sudah berakhir.
+
 ### Admin dan API
 
 Area admin (`/admin`) terbuka setelah admin mengaktifkan autentikasi dua langkah di Pengaturan > Keamanan. Dokumen API ada di `/docs/api`, dan salinannya di [docs/openapi.json](docs/openapi.json).

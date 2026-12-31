@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/mascot.dart';
 import '../../learning/presentation/learn_page.dart';
 import '../application/progress_state.dart';
 import '../data/progress.dart';
@@ -21,26 +22,24 @@ class ProgressPage extends ConsumerWidget {
     builder: (data) => PageScaffold(
       title: context.t('Progress'),
       onRefresh: () => ref.refresh(progressProvider.future),
-      spacing: 32,
+      band: _xpLevel(context, data.rewards),
+      spacing: 36,
       children: [
-        _XpLevel(data.rewards),
-        LinkGroup(
-          children: [
-            ListTile(
-              leading: const Icon(Icons.bar_chart),
-              title: Text(context.t('Analytics')),
-              subtitle: Text(context.t('Study time per day and your scores')),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/analytics'),
-            ),
-          ],
+        LinkCard(
+          leading: const ToneBadge(icon: Icons.bar_chart),
+          title: context.t('Analytics'),
+          detail: context.t('Study time per day and your scores'),
+          onTap: () => context.push('/analytics'),
         ),
         Section(
           title: context.t('Achievements'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 20,
-            children: [for (final item in data.achievements) _AchievementRow(item)],
+            spacing: 24,
+            children: [
+              for (final (i, item) in data.achievements.indexed)
+                ToneScope(tone: Tone.at(i), child: _AchievementRow(item)),
+            ],
           ),
         ),
         FactList([
@@ -60,52 +59,42 @@ class ProgressPage extends ConsumerWidget {
         Section(
           title: context.t('Courses'),
           child: data.courses.isEmpty
-              ? Muted(context.t('You have not started a course yet.'))
-              : LinkGroup(children: [for (final course in data.courses) CourseTile(course)]),
+              ? EmptyNote(
+                  context.t('You have not started a course yet.'),
+                  action: context.t('Choose a course'),
+                  onAction: () => context.go('/learn'),
+                )
+              : Column(spacing: 14, children: [for (final course in data.courses) CourseTile(course)]),
         ),
         Section(title: context.t('Recent activity'), child: ActivityList(data.activities)),
       ],
     ),
   );
-}
 
-class _XpLevel extends StatelessWidget {
-  const _XpLevel(this.rewards);
-
-  final Rewards rewards;
-
-  @override
-  Widget build(BuildContext context) {
+  Band _xpLevel(BuildContext context, Rewards rewards) {
     final title = context.t('XP level :level', {'level': rewards.level});
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.end,
-          spacing: 16,
-          children: [
-            Text(title, style: context.texts.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
-            Text(
-              [
-                context.t(':count XP', {'count': context.number(rewards.xp)}),
-                if (rewards.xpToday > 0)
-                  context.t('(:count today)', {'count': '+${context.number(rewards.xpToday)}'}),
-              ].join(' '),
-            ),
-          ],
-        ),
-        PercentBar(percent: rewards.percent, label: title),
-        Muted(
-          context.t(':count XP to level :level', {
-            'count': context.number(rewards.nextLevelAt - rewards.xp),
-            'level': rewards.level + 1,
-          }),
-          style: context.texts.bodySmall,
-        ),
-      ],
+    return Band(
+      heading: title,
+      lead: [
+        context.t(':count XP', {'count': context.number(rewards.xp)}),
+        if (rewards.xpToday > 0)
+          context.t('(:count today)', {'count': '+${context.number(rewards.xpToday)}'}),
+      ].join(' '),
+      mood: rewards.xpToday > 0 ? Mood.happy : Mood.idle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          PercentBar(percent: rewards.percent, label: title, isOnBand: true),
+          Text(
+            context.t(':count XP to level :level', {
+              'count': context.number(rewards.nextLevelAt - rewards.xp),
+              'level': rewards.level + 1,
+            }),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -118,14 +107,14 @@ class _AchievementRow extends StatelessWidget {
   /// Nama gambar dari server.
   static const _icons = {
     'book': Icons.menu_book,
-    'speech': Icons.chat_bubble_outline,
+    'speech': Icons.chat_bubble,
     'flame': Icons.local_fire_department,
     'words': Icons.spellcheck,
     'grammar': Icons.translate,
-    'pencil': Icons.edit_outlined,
-    'check': Icons.check_circle_outline,
-    'graduation': Icons.school_outlined,
-    'trophy': Icons.emoji_events_outlined,
+    'pencil': Icons.edit,
+    'check': Icons.check_circle,
+    'graduation': Icons.school,
+    'trophy': Icons.emoji_events,
   };
 
   @override
@@ -137,11 +126,25 @@ class _AchievementRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 16,
         children: [
-          CircleAvatar(
-            radius: 24,
-            backgroundColor: isEarned ? context.colors.primary : context.colors.surfaceContainerHighest,
-            foregroundColor: isEarned ? context.colors.onPrimary : context.words.muted,
-            child: Icon(_icons[item.icon] ?? Icons.emoji_events_outlined),
+          SizedBox.square(
+            dimension: 64,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: isEarned ? context.tone().bright : context.colors.surfaceContainerHighest,
+                // Lencana bergerigi, seperti stempel guru.
+                shape: const StarBorder(
+                  points: 12,
+                  innerRadiusRatio: 0.86,
+                  pointRounding: 0.35,
+                  valleyRounding: 0.2,
+                ),
+              ),
+              child: Icon(
+                _icons[item.icon] ?? Icons.emoji_events,
+                size: 28,
+                color: isEarned ? ink : context.muted,
+              ),
+            ),
           ),
           Expanded(
             child: Column(
@@ -151,8 +154,12 @@ class _AchievementRow extends StatelessWidget {
                 Row(
                   spacing: 12,
                   children: [
-                    Expanded(child: Text(item.name, style: context.texts.titleSmall)),
-                    if (item.xp > 0) Muted('+${context.number(item.xp)} XP', style: context.texts.bodySmall),
+                    Expanded(child: Text(item.name, style: context.texts.titleMedium)),
+                    if (item.xp > 0)
+                      Text(
+                        '+${context.number(item.xp)} XP',
+                        style: context.texts.titleSmall?.copyWith(color: context.tone().strong),
+                      ),
                   ],
                 ),
                 Muted(item.description),

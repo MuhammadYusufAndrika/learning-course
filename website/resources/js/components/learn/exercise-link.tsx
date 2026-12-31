@@ -1,5 +1,5 @@
-import { Link } from '@inertiajs/react';
-import { ChevronRight, Lock } from 'lucide-react';
+import { PencilLine } from 'lucide-react';
+import PracticeLink from '@/components/learn/practice-link';
 import { useT } from '@/lib/i18n';
 import { exerciseTypes } from '@/lib/labels';
 import { show } from '@/routes/learn/exercises';
@@ -11,29 +11,18 @@ export default function ExerciseLink({
     exercise: ExerciseSummary;
 }) {
     const t = useT();
-    const detail = [
-        t(exerciseTypes[exercise.type] ?? ''),
-        t(':count questions', { count: exercise.question_count }),
-        exercise.best_percent !== null &&
-            t('best :percent%', { percent: exercise.best_percent }),
-    ].filter(Boolean);
 
     return (
-        <Link
+        <PracticeLink
             href={show(exercise.id)}
-            className="flex items-center gap-3 rounded-lg border px-4 py-3 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
-            <div className="min-w-0 flex-1">
-                <p className="font-medium">{exercise.title}</p>
-                <p className="text-sm text-muted-foreground">
-                    {detail.join(' · ')}
-                </p>
-            </div>
-            {exercise.is_locked ? (
-                <Lock className="size-4" aria-label={t('Paid plan')} />
-            ) : (
-                <ChevronRight className="size-4 text-muted-foreground" />
-            )}
-        </Link>
+            icon={PencilLine}
+            title={exercise.title}
+            detail={[
+                t(exerciseTypes[exercise.type] ?? ''),
+                t(':count questions', { count: exercise.question_count }),
+            ].join(' · ')}
+            best={exercise.best_percent}
+            isLocked={exercise.is_locked}
+        />
     );
 }

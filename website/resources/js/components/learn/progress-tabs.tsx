@@ -1,4 +1,5 @@
-import { Link } from '@inertiajs/react';
+import BandTabs from '@/components/band-tabs';
+import PageBand from '@/components/page-band';
 import { useT } from '@/lib/i18n';
 import { analytics, progress } from '@/routes/learn';
 
@@ -9,30 +10,33 @@ export default function ProgressTabs({
     active: 'progress' | 'analytics';
 }) {
     const t = useT();
-    const tabs = [
-        ['progress', 'Progress', progress()],
-        ['analytics', 'Analytics', analytics()],
-    ] as const;
+    const isProgress = active === 'progress';
 
     return (
-        <nav
-            aria-label={t('Progress')}
-            className="flex gap-6 border-b text-lg font-semibold"
-        >
-            {tabs.map(([key, title, href]) => {
-                const Text = key === active ? 'h1' : 'span';
-
-                return (
-                    <Link
-                        key={key}
-                        href={href}
-                        aria-current={key === active ? 'page' : undefined}
-                        className="-mb-px border-b-2 border-transparent pb-3 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current]:border-primary aria-[current]:text-foreground"
-                    >
-                        <Text>{t(title)}</Text>
-                    </Link>
-                );
-            })}
-        </nav>
+        <PageBand
+            title={
+                isProgress
+                    ? t('Look how far you have come')
+                    : t('Your study habits')
+            }
+            mood="happy"
+            actions={
+                <BandTabs
+                    label={t('Progress')}
+                    tabs={[
+                        {
+                            title: t('Progress'),
+                            href: progress(),
+                            isActive: isProgress,
+                        },
+                        {
+                            title: t('Analytics'),
+                            href: analytics(),
+                            isActive: !isProgress,
+                        },
+                    ]}
+                />
+            }
+        />
     );
 }

@@ -11,24 +11,45 @@ class ActivityList extends StatelessWidget {
 
   final List<Activity> activities;
 
+  static const _icons = {
+    'lesson': Icons.menu_book,
+    'exercise': Icons.edit,
+    'assessment': Icons.fact_check,
+    'vocabulary': Icons.style,
+    'conversation': Icons.forum,
+  };
+
   @override
   Widget build(BuildContext context) => activities.isEmpty
-      ? Muted(context.t('What you study appears here.'))
+      ? EmptyNote(context.t('What you study appears here.'))
       : Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
+          spacing: 14,
           children: [
-            for (final activity in activities)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            for (final (i, activity) in activities.indexed)
+              Row(
+                spacing: 14,
                 children: [
-                  Text(
-                    [
-                      context.t(Labels.activityTypes[activity.type] ?? activity.type),
-                      ?activity.title,
-                    ].join(': '),
+                  ToneBadge(
+                    icon: _icons[activity.type.split('_').first] ?? Icons.star,
+                    tone: Tone.at(i),
+                    isSoft: true,
+                    size: 40,
                   ),
-                  Muted(context.dateTime(activity.at), style: context.texts.bodySmall),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          [
+                            context.t(Labels.activityTypes[activity.type] ?? activity.type),
+                            ?activity.title,
+                          ].join(': '),
+                        ),
+                        Muted(context.dateTime(activity.at), style: context.texts.bodySmall),
+                      ],
+                    ),
+                  ),
                 ],
               ),
           ],

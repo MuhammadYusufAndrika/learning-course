@@ -117,7 +117,7 @@ export default function DayChart({
                     )}
                     {active !== null && (
                         <div
-                            className="pointer-events-none absolute top-1 -translate-x-1/2 rounded-md border bg-popover px-2.5 py-1.5 text-center text-sm whitespace-nowrap text-popover-foreground shadow-sm"
+                            className="pointer-events-none absolute top-1 -translate-x-1/2 rounded-xl bg-ink px-3 py-2 text-center text-sm whitespace-nowrap text-white shadow-md"
                             style={{
                                 // Tidak keluar dari tepi grafik pada hari pertama dan terakhir.
                                 left: `clamp(3rem, ${((active + 0.5) / days.length) * 100}%, calc(100% - 3rem))`,
@@ -126,7 +126,7 @@ export default function DayChart({
                             <span className="block font-semibold tabular-nums">
                                 {format(days[active].value)}
                             </span>
-                            <span className="text-xs text-muted-foreground">
+                            <span className="text-xs">
                                 {formatDay(days[active].date)}
                             </span>
                         </div>
@@ -142,7 +142,7 @@ export default function DayChart({
                 </div>
             </div>
             <details className="mt-4 text-sm">
-                <summary className="w-fit cursor-pointer font-medium">
+                <summary className="w-fit cursor-pointer font-semibold text-primary">
                     {t('Show as a table')}
                 </summary>
                 <table className="mt-2 w-full max-w-sm">

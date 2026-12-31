@@ -1,10 +1,14 @@
 import { Head, Link, router } from '@inertiajs/react';
 import type { VisitOptions } from '@inertiajs/core';
 import { useEffect, useState } from 'react';
+import type { Mood } from '@/components/mascot';
+import PageBand from '@/components/page-band';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useFormatDate, useMoney, useT } from '@/lib/i18n';
 import { paymentMethods, purchaseKinds } from '@/lib/labels';
+import type { Tone } from '@/lib/tones';
+import { cn } from '@/lib/utils';
 import { checkout, index } from '@/routes/billing';
 import { verify } from '@/routes/billing/payments';
 import { index as conversation } from '@/routes/learn/conversation';
@@ -41,12 +45,21 @@ const messages: Record<PaymentStatus, [string, string]> = {
     ],
 };
 
+/** Warna dan raut maskot untuk tiap status. */
+const looks: Partial<Record<PaymentStatus, [Tone, Mood]>> &
+    Record<'failed', [Tone, Mood]> = {
+    pending: ['tone-sun', 'think'],
+    paid: ['tone-mint', 'happy'],
+    failed: ['tone-coral', 'oops'],
+};
+
 export default function PaymentPage({ payment }: { payment: Payment }) {
     const t = useT();
     const money = useMoney();
     const formatDate = useFormatDate();
     const { isChecking, check } = useStatusChecks(payment);
     const [title, text] = messages[payment.status];
+    const [tone, mood] = looks[payment.status] ?? looks.failed;
     const canRetry = ['failed', 'canceled', 'expired'].includes(payment.status);
     const rows = [
         [t('Order number'), payment.order_id],
@@ -68,24 +81,27 @@ export default function PaymentPage({ payment }: { payment: Payment }) {
     ].filter(Boolean) as [string, string][];
 
     return (
-        <div className="mx-auto grid w-full max-w-xl gap-8">
+        <div className={cn(tone, 'mx-auto grid w-full max-w-2xl gap-8')}>
             <Head title={t(title)} />
-            <header role="status">
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    {t(title)}
-                </h1>
-                <p className="mt-2 text-muted-foreground">
-                    {payment.status === 'paid'
-                        ? payment.kind === 'new' || payment.kind === 'upgrade'
-                            ? t('Your :plan plan is active now.', {
-                                  plan: payment.plan.name,
-                              })
-                            : t(
-                                  'The new period starts when your current one ends.',
-                              )
-                        : t(text)}
-                </p>
-            </header>
+            <div role="status">
+                <PageBand
+                    back={{ href: index(), label: t('Plan and payments') }}
+                    title={t(title)}
+                    mood={mood}
+                    description={
+                        payment.status === 'paid'
+                            ? payment.kind === 'new' ||
+                              payment.kind === 'upgrade'
+                                ? t('Your :plan plan is active now.', {
+                                      plan: payment.plan.name,
+                                  })
+                                : t(
+                                      'The new period starts when your current one ends.',
+                                  )
+                            : t(text)
+                    }
+                />
+            </div>
 
             <div className="flex flex-wrap items-center gap-3">
                 {payment.status === 'pending' && (
@@ -123,7 +139,7 @@ export default function PaymentPage({ payment }: { payment: Payment }) {
                 )}
             </div>
 
-            <dl className="grid gap-3 border-t pt-6">
+            <dl className="grid gap-3 rounded-3xl border-2 border-dashed border-input p-6 text-lg">
                 {rows.map(([label, value]) => (
                     <div
                         key={label}
@@ -134,13 +150,6 @@ export default function PaymentPage({ payment }: { payment: Payment }) {
                     </div>
                 ))}
             </dl>
-
-            <Link
-                href={index()}
-                className="font-medium underline underline-offset-4"
-            >
-                {t('Plan and payments')}
-            </Link>
         </div>
     );
 }

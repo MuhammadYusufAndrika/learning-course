@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 import type { ContentField, FieldValue, FieldValues } from '@/types';
 
 export const controlClass =
-    'w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60';
+    'w-full rounded-xl border-2 border-input bg-background px-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60';
 
 /** Nilai isian teks, angka, dan pilihan. */
 function asText(value: FieldValue | undefined): string {
@@ -225,7 +225,7 @@ function Control({
             return (
                 <select
                     {...shared}
-                    className={cn(controlClass, 'h-9')}
+                    className={cn(controlClass, 'h-11')}
                     value={asText(value)}
                     onChange={(event) => set(path, event.target.value)}
                 >

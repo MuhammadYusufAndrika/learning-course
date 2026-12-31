@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:german_course/app/router.dart';
 import 'package:german_course/features/learning/application/learning_state.dart';
 import 'package:german_course/features/notification/application/push.dart';
 import 'package:german_course/features/progress/presentation/study_chart.dart';
 
 import '../support/app.dart';
 import '../support/fake_server.dart';
+import '../support/pages.dart';
 
 void main() {
   testWidgets('masuk menampilkan pesan server, lalu membuka beranda', (tester) async {
@@ -48,10 +50,8 @@ void main() {
     await app.open(tester);
     expect(find.text('Mengapa Anda belajar bahasa Jerman?'), findsOneWidget);
 
-    await tester.tap(find.text('Pekerjaan'));
-    await app.settle(tester);
-    await tester.tap(find.text('Saya baru mulai belajar bahasa Jerman'));
-    await app.settle(tester);
+    await app.tap(tester, find.text('Pekerjaan'));
+    await app.tap(tester, find.text('Saya baru mulai belajar bahasa Jerman'));
 
     expect(app.server.sent('PUT learning/level').single.body, {'level': 'A1'});
     expect(app.server.sent('PATCH profile').single.body, {'learning_goal': 'work', 'daily_goal_minutes': 15});
@@ -68,10 +68,7 @@ void main() {
     expect(find.text('Rp99.000 per bulan'), findsNWidgets(2));
     expect(find.text('10 latihan per hari'), findsOneWidget);
 
-    final button = find.widgetWithText(FilledButton, 'Pilih paket ini').first;
-    await tester.ensureVisible(button);
-    await tester.tap(button);
-    await tester.pump();
+    await app.tap(tester, find.widgetWithText(FilledButton, 'Pilih paket ini').first);
     expect(app.store.bought.single, (productId: 'plan_basic', accountId: 'akun-1', replaces: null));
   });
 
@@ -106,9 +103,7 @@ void main() {
     await app.open(tester);
     expect(find.text('1.240 XP · 1 achievement'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Tingkat XP 5'));
-    await tester.tap(find.text('Tingkat XP 5'));
-    await app.settle(tester);
+    await app.tap(tester, find.text('Tingkat XP 5'));
     expect(find.text('1.240 XP (+30 hari ini)'), findsOneWidget);
     expect(find.text('260 XP lagi ke tingkat 6'), findsOneWidget);
     expect(find.text('Didapat pada 1 Maret 2026'), findsOneWidget);
@@ -189,28 +184,73 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Masuk'), findsOneWidget);
   });
 
-  testWidgets('halaman tetap terbaca dengan huruf besar dan tema gelap', (tester) async {
-    tester.platformDispatcher
-      ..textScaleFactorTestValue = 2
-      ..platformBrightnessTestValue = Brightness.dark;
-    addTearDown(tester.platformDispatcher.clearAllTestValues);
-    final app = await TestApp.create();
-    await app.open(tester);
+  for (final isDark in [false, true]) {
+    testWidgets('semua halaman terbaca dengan huruf besar, tema ${isDark ? 'gelap' : 'terang'}', (
+      tester,
+    ) async {
+      // Tampilan mengikuti pilihan di aplikasi, bukan pengaturan ponsel.
+      tester.platformDispatcher
+        ..textScaleFactorTestValue = 2
+        ..platformBrightnessTestValue = isDark ? Brightness.light : Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final app = await TestApp.create(isDark: isDark, routes: pageRoutes());
+      await app.open(tester);
 
-    // Tulisan yang meluber dilaporkan Flutter sebagai error dan menggagalkan tes ini.
-    for (final (path, text) in [
-      ('/dashboard', 'Hallo, Sari'),
-      ('/billing', 'Paket Free'),
-      ('/learn/progress', 'Lesson Pertama'),
-      ('/learn/analytics', 'Waktu belajar per hari'),
-    ]) {
-      app.container.read(openedPathProvider.notifier).set(path);
-      await app.settle(tester);
+      final problems = <String>[];
 
-      expect(find.text(text), findsOneWidget);
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    }
-  });
+      for (final (path, text) in [
+        ('/home', 'Hallo, Sari'),
+        ('/learn', 'Ketuk satu anak tangga'),
+        ('/tutor', 'Satu percakapan paling lama 15 menit.'),
+        ('/vocabulary', 'Ulangi (2)'),
+        ('/profile', 'sari@example.test'),
+        ('/courses/c1', 'Sapaan dan perkenalan.'),
+        ('/lessons/l1', 'Setelah lesson ini Anda bisa'),
+        ('/grammar', 'Artikel der, die, das'),
+        ('/grammar/g1', 'Artikel der, die, das'),
+        ('/exercises/e1', 'Memilih sapaan'),
+        ('/exercise-attempts/n1', 'Soal 1 dari 4'),
+        ('/exercise-attempts/n0', '80%'),
+        ('/assessments', 'Tes A1'),
+        ('/assessments/as1', 'Tes A1'),
+        ('/assessment-attempts/t1', '75%'),
+        ('/assessment-attempts/t2', 'A2'),
+        ('/conversations', 'Obrolan bebas'),
+        ('/conversations/s1', 'Percakapan yang lancar.'),
+        ('/cards/review', 'Kartu 1 dari 2'),
+        ('/notifications', 'Waktunya belajar'),
+        ('/progress', 'Lesson Pertama'),
+        ('/analytics', 'Waktu belajar per hari'),
+        ('/profile/subscription', 'Paket Free'),
+        ('/profile/details', 'Target harian'),
+        ('/profile/notifications', 'Lewat email'),
+        ('/profile/devices', 'Pixel 9'),
+        ('/profile/delete', 'Kata sandi Anda'),
+      ]) {
+        app.container.read(routerProvider).go(path);
+        await app.settle(tester);
+
+        if (find.textContaining(text).evaluate().isEmpty) {
+          final seen = tester.widgetList<Text>(find.byType(Text)).map((item) => item.data).nonNulls;
+          problems.add('$path: "$text" tidak ada. Yang tampil: ${seen.join(' | ')}');
+        }
+
+        // Tulisan yang meluber dilaporkan Flutter sebagai error.
+        if (tester.takeException() case final error?) {
+          problems.add('$path: $error');
+        }
+
+        for (final rule in [textContrastGuideline, androidTapTargetGuideline, labeledTapTargetGuideline]) {
+          final result = await rule.evaluate(tester);
+
+          if (!result.passed) {
+            problems.add('$path: ${result.reason}');
+          }
+        }
+      }
+
+      // Semua halaman diperiksa dulu, supaya satu kesalahan tidak menutupi yang lain.
+      expect(problems, isEmpty);
+    });
+  }
 }

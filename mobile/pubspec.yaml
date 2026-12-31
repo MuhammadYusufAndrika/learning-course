@@ -45,3 +45,24 @@ flutter:
   uses-material-design: true
   assets:
     - assets/lang/
+    - assets/fonts/LICENSE.txt
+  # Huruf yang sama dengan website.
+  fonts:
+    - family: Gabarito
+      fonts:
+        - asset: assets/fonts/Gabarito-600.ttf
+          weight: 600
+        - asset: assets/fonts/Gabarito-700.ttf
+          weight: 700
+        - asset: assets/fonts/Gabarito-800.ttf
+          weight: 800
+    - family: Figtree
+      fonts:
+        - asset: assets/fonts/Figtree-400.ttf
+          weight: 400
+        - asset: assets/fonts/Figtree-500.ttf
+          weight: 500
+        - asset: assets/fonts/Figtree-600.ttf
+          weight: 600
+        - asset: assets/fonts/Figtree-700.ttf
+          weight: 700

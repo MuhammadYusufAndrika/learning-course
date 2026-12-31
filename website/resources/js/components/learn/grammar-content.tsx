@@ -1,5 +1,5 @@
 import ExerciseLink from '@/components/learn/exercise-link';
-import RichText from '@/components/learn/rich-text';
+import RichText, { Note } from '@/components/learn/rich-text';
 import SpeakButton from '@/components/learn/speak-button';
 import { useT } from '@/lib/i18n';
 import type { GrammarTopic } from '@/types';
@@ -11,7 +11,7 @@ export default function GrammarContent({ topic }: { topic: GrammarTopic }) {
         <div className="grid gap-6">
             <RichText blocks={topic.explanation} />
             {topic.formula && (
-                <p className="max-w-prose rounded-md border px-4 py-3 font-medium whitespace-pre-line">
+                <p className="w-fit max-w-full rounded-3xl bg-tone px-6 py-5 font-display text-xl leading-snug font-bold whitespace-pre-line text-ink">
                     {topic.formula}
                 </p>
             )}
@@ -24,14 +24,10 @@ export default function GrammarContent({ topic }: { topic: GrammarTopic }) {
                     }))}
                 />
             )}
-            {topic.notes && (
-                <p className="max-w-prose rounded-md bg-accent px-4 py-3 whitespace-pre-line">
-                    {topic.notes}
-                </p>
-            )}
+            {topic.notes && <Note>{topic.notes}</Note>}
             {topic.exercise && (
                 <div>
-                    <h3 className="mb-2 font-semibold">{t('Practice')}</h3>
+                    <h3 className="mb-3 text-xl font-bold">{t('Practice')}</h3>
                     <ExerciseLink exercise={topic.exercise} />
                 </div>
             )}
@@ -45,12 +41,15 @@ export function Sentences({
     items: { german: string; translation: string; note: string | null }[];
 }) {
     return (
-        <ul className="grid max-w-prose gap-3">
+        <ul className="grid max-w-prose gap-4">
             {items.map((item, i) => (
                 <li key={i} className="flex items-start gap-1">
                     <SpeakButton text={item.german} className="-mt-0.5" />
                     <div>
-                        <p lang="de" className="font-medium">
+                        <p
+                            lang="de"
+                            className="text-lg leading-snug font-semibold"
+                        >
                             {item.german}
                         </p>
                         <p className="text-muted-foreground">

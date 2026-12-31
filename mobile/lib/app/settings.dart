@@ -28,13 +28,12 @@ class LanguageSetting extends Notifier<Locale> {
 
 final languageProvider = NotifierProvider<LanguageSetting, Locale>(LanguageSetting.new);
 
+/// Tampilan terang, kecuali pengguna sendiri memilih yang gelap.
 class AppearanceSetting extends Notifier<ThemeMode> {
   @override
-  ThemeMode build() {
-    final saved = ref.watch(preferencesProvider).getString('appearance');
-
-    return ThemeMode.values.firstWhere((item) => item.name == saved, orElse: () => ThemeMode.system);
-  }
+  ThemeMode build() => ref.watch(preferencesProvider).getString('appearance') == ThemeMode.dark.name
+      ? ThemeMode.dark
+      : ThemeMode.light;
 
   void choose(ThemeMode mode) {
     ref.read(preferencesProvider).setString('appearance', mode.name);

@@ -66,7 +66,7 @@ export default function AiPrompt({ promptKey, placeholders, versions }: Props) {
                         onChange={(event) => setContent(event.target.value)}
                         rows={18}
                         spellCheck={false}
-                        className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-sm leading-relaxed focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        className="w-full rounded-xl border-2 border-input bg-background px-3 py-2 font-mono text-sm leading-relaxed focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     />
                     <InputError message={error} />
                     {placeholders.length > 0 && (

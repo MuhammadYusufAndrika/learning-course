@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/l10n.dart';
-import '../../../core/config.dart';
 import '../../../core/widgets/common.dart';
 import '../application/auth_state.dart';
 import 'form_page.dart';
@@ -39,11 +38,12 @@ class _LoginPageState extends ConsumerState<LoginPage> with FormSubmission {
     final auth = ref.watch(authProvider);
 
     return FormPage(
-      title: Config.appName,
-      intro: context.t('Learn German step by step, and practise speaking with an AI tutor.'),
+      title: context.t('Log in to your account'),
+      greeting: Greeting.back,
+      hasError: failure != null,
       children: [
         if (auth is SignedOut && (auth.message ?? '').isNotEmpty && failure == null)
-          Panel(padding: const EdgeInsets.all(12), child: Text(auth.message!)),
+          Panel(padding: const EdgeInsets.all(16), child: Text(auth.message!)),
         Field(
           controller: _email,
           label: context.t('Email address'),
@@ -106,6 +106,8 @@ class _LoginCodePageState extends ConsumerState<LoginCodePage> with FormSubmissi
 
     return FormPage(
       title: context.t('Confirm it is you'),
+      greeting: Greeting.back,
+      hasError: failure != null,
       intro: _isRecovery
           ? context.t('Enter one of your recovery codes.')
           : context.t('Enter the code from your authenticator app.'),

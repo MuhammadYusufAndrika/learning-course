@@ -11,7 +11,6 @@ import '../../../app/labels.dart';
 import '../../../app/theme.dart';
 import '../../../core/api/failure.dart';
 import '../../../core/widgets/common.dart';
-import '../../learning/presentation/course_page.dart';
 import '../application/conversation_state.dart';
 import '../data/conversation.dart';
 import '../data/conversation_repository.dart';
@@ -139,17 +138,23 @@ class _Stage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = conversation.tutor?.name ?? context.t('Tutor');
-    final large = context.texts.titleMedium?.copyWith(color: context.colors.onPrimaryContainer);
-    final avatar = TutorAvatar(conversation.tutor, radius: 48);
+    final large = context.texts.headlineSmall?.copyWith(color: ink);
+    final avatar = TutorAvatar(conversation.tutor, radius: 56);
 
     return Panel(
+      isBright: true,
       child: Column(
         spacing: 16,
         children: [
           if (call.link case final link? when call.phase == CallPhase.live)
-            _Meter(levels: link.levels, child: avatar)
+            SizedBox.square(
+              dimension: 164,
+              child: Center(
+                child: _Meter(levels: link.levels, tutor: conversation.tutor),
+              ),
+            )
           else
-            Padding(padding: const EdgeInsets.all(16), child: avatar),
+            Padding(padding: const EdgeInsets.all(8), child: avatar),
           Semantics(
             liveRegion: true,
             child: Column(
@@ -181,6 +186,7 @@ class _Stage extends StatelessWidget {
           if (call.phase == CallPhase.idle) ...[
             if (call.problem != null) _Problem(call.problem),
             FilledButton.icon(
+              style: AppTheme.onTone,
               onPressed: call.start,
               icon: const Icon(Icons.mic),
               label: Text(context.t('Start talking')),
@@ -188,7 +194,11 @@ class _Stage extends StatelessWidget {
             const _BeforeStart(),
           ],
           if (call.phase == CallPhase.failed)
-            FilledButton(onPressed: () => context.go('/tutor'), child: Text(context.t('Start again'))),
+            FilledButton(
+              style: AppTheme.onTone,
+              onPressed: () => context.go('/tutor'),
+              child: Text(context.t('Start again')),
+            ),
         ],
       ),
     );
@@ -215,7 +225,7 @@ class _BeforeStart extends ConsumerWidget {
         context.t('The conversation ends when you leave the app or take a phone call.'),
       ].join(' '),
       textAlign: TextAlign.center,
-      style: context.texts.bodySmall?.copyWith(color: context.colors.onPrimaryContainer),
+      style: context.texts.bodySmall?.copyWith(color: ink),
     );
   }
 }
@@ -230,7 +240,7 @@ class _Waiting extends StatelessWidget {
     mainAxisAlignment: MainAxisAlignment.center,
     spacing: 12,
     children: [
-      const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+      const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 3, color: ink)),
       Flexible(child: Text(text)),
     ],
   );
@@ -254,30 +264,29 @@ class _Problem extends StatelessWidget {
       _ => context.t('The connection failed. If the tutor never spoke, your AI minutes were not used.'),
     },
     textAlign: TextAlign.center,
-    style: const TextStyle(fontWeight: FontWeight.w600),
+    style: context.texts.titleMedium?.copyWith(color: ink),
   );
 }
 
 /// Lingkaran di sekitar tutor yang membesar mengikuti suaranya.
 class _Meter extends StatelessWidget {
-  const _Meter({required this.levels, required this.child});
+  const _Meter({required this.levels, required this.tutor});
 
   final ValueListenable<VoiceLevels> levels;
-  final Widget child;
+  final Tutor? tutor;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: levels,
-    builder: (context, level, child) => AnimatedContainer(
+    builder: (context, level, _) => AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(12 + (level.tutor * 24).clamp(0, 12)),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: context.colors.primary.withValues(alpha: (level.tutor * 2).clamp(0, 0.35)),
+        color: Colors.white.withValues(alpha: 0.35 + (level.tutor * 2).clamp(0, 0.65)),
       ),
-      child: child,
+      child: TutorAvatar(tutor, radius: 56, level: level.tutor * 3),
     ),
-    child: child,
   );
 }
 
@@ -292,8 +301,11 @@ class _Controls extends StatelessWidget {
     final microphone = call.isMuted ? context.t('Microphone is off') : context.t('Microphone is on');
 
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: context.colors.outlineVariant, width: 2)),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           spacing: 10,
@@ -305,8 +317,7 @@ class _Controls extends StatelessWidget {
                 children: [
                   Text(
                     clock(left),
-                    style: context.texts.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
+                    style: context.texts.headlineSmall?.copyWith(
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -323,8 +334,10 @@ class _Controls extends StatelessWidget {
               builder: (context, level, _) => ExcludeSemantics(
                 child: LinearProgressIndicator(
                   value: call.isMuted ? 0 : (level.user * 3).clamp(0, 1).toDouble(),
+                  minHeight: 8,
                   borderRadius: BorderRadius.circular(4),
-                  backgroundColor: context.colors.surfaceContainerHighest,
+                  color: context.tone(Tone.sky).strong,
+                  backgroundColor: context.tone(Tone.sky).soft,
                 ),
               ),
             ),
@@ -335,7 +348,7 @@ class _Controls extends StatelessWidget {
                   onPressed: call.toggleMute,
                   tooltip: microphone,
                   isSelected: !call.isMuted,
-                  constraints: const BoxConstraints(minWidth: 72, minHeight: 52),
+                  constraints: const BoxConstraints(minWidth: 72, minHeight: 56),
                   icon: const Icon(Icons.mic_off),
                   selectedIcon: const Icon(Icons.mic),
                 ),
@@ -366,14 +379,80 @@ class _Briefing extends StatelessWidget {
   final Scenario scenario;
 
   @override
+  Widget build(BuildContext context) {
+    final heading = context.texts.titleMedium?.copyWith(color: ink);
+
+    return Panel(
+      tone: Tone.sun,
+      isBright: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 6,
+        children: [
+          Text(scenario.description),
+          if (scenario.userRole != null) ...[
+            const SizedBox(height: 4),
+            Text(context.t('Your role'), style: heading),
+            Text(scenario.userRole!),
+          ],
+          if (scenario.goals.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(context.t('Try to do this'), style: heading),
+            _Goals(scenario.goals),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Siswa mencentang sendiri tujuan yang sudah dicapai. Tidak disimpan dan tidak dinilai.
+class _Goals extends StatefulWidget {
+  const _Goals(this.goals);
+
+  final List<String> goals;
+
+  @override
+  State<_Goals> createState() => _GoalsState();
+}
+
+class _GoalsState extends State<_Goals> {
+  final _done = <String>{};
+
+  @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 16,
     children: [
-      Text(scenario.description),
-      if (scenario.userRole != null) Section(title: context.t('Your role'), child: Text(scenario.userRole!)),
-      if (scenario.goals.isNotEmpty)
-        Section(title: context.t('Try to do this'), child: Bullets(scenario.goals)),
+      for (final goal in widget.goals)
+        MergeSemantics(
+          child: InkWell(
+            onTap: () => setState(() => _done.contains(goal) ? _done.remove(goal) : _done.add(goal)),
+            borderRadius: BorderRadius.circular(12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(
+                spacing: 12,
+                children: [
+                  Semantics(
+                    checked: _done.contains(goal),
+                    child: Icon(
+                      _done.contains(goal) ? Icons.check_circle : Icons.circle_outlined,
+                      color: ink,
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      goal,
+                      style: TextStyle(
+                        color: ink,
+                        decoration: _done.contains(goal) ? TextDecoration.lineThrough : null,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
     ],
   );
 }

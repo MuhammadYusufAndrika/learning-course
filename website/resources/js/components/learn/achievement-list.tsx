@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import ProgressBar from '@/components/learn/progress-bar';
 import { useFormatDay, useNumber, useT } from '@/lib/i18n';
+import { toneAt } from '@/lib/tones';
 import { cn } from '@/lib/utils';
 import type { Achievement } from '@/types';
 
@@ -37,37 +38,50 @@ export default function AchievementList({
     const formatDay = useFormatDay();
 
     return (
-        <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
-            {achievements.map((item) => {
+        <ul className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
+            {achievements.map((item, i) => {
                 const Icon = icons[item.icon] ?? Trophy;
                 const isEarned = item.earned_at !== null;
 
                 return (
-                    <li key={item.id} className="flex gap-4">
+                    <li key={item.id} className={cn(toneAt(i), 'flex gap-4')}>
                         <span
                             className={cn(
-                                'flex size-12 shrink-0 items-center justify-center rounded-full',
+                                'relative grid size-18 shrink-0 place-items-center',
                                 isEarned
-                                    ? 'bg-primary text-primary-foreground'
-                                    : 'bg-muted text-muted-foreground',
+                                    ? 'text-ink hover:animate-[wobble_350ms_ease-in-out_1]'
+                                    : 'text-muted-foreground',
                             )}
                         >
-                            <Icon className="size-6" aria-hidden />
+                            <svg
+                                viewBox="0 0 72 72"
+                                aria-hidden
+                                className={cn(
+                                    'absolute inset-0',
+                                    isEarned ? 'fill-tone' : 'fill-muted',
+                                )}
+                            >
+                                {/* Lencana bergerigi, seperti stempel guru. */}
+                                <path d="M36 2l7.2 6.6 9.5-2.1 3 9.3 9.3 3-2.1 9.5L69.5 36l-6.6 7.7 2.1 9.5-9.3 3-3 9.3-9.5-2.1L36 70l-7.2-6.6-9.5 2.1-3-9.3-9.3-3 2.1-9.5L2.5 36l6.6-7.7-2.1-9.5 9.3-3 3-9.3 9.5 2.1z" />
+                            </svg>
+                            <Icon className="relative size-8" aria-hidden />
                         </span>
                         <div className="min-w-0 flex-1">
                             <p className="flex items-baseline justify-between gap-3">
-                                <span className="font-medium">{item.name}</span>
+                                <span className="font-display text-lg font-bold">
+                                    {item.name}
+                                </span>
                                 {item.xp > 0 && (
-                                    <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+                                    <span className="shrink-0 font-semibold text-tone-strong tabular-nums">
                                         +{number(item.xp)} XP
                                     </span>
                                 )}
                             </p>
-                            <p className="text-sm text-muted-foreground">
+                            <p className="text-muted-foreground">
                                 {item.description}
                             </p>
                             {isEarned ? (
-                                <p className="mt-1 text-sm">
+                                <p className="mt-1 text-sm font-medium">
                                     {t('Earned on :date', {
                                         date: formatDay(item.earned_at),
                                     })}

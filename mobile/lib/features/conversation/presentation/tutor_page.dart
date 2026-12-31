@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -6,6 +7,7 @@ import '../../../app/l10n.dart';
 import '../../../app/labels.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/mascot.dart';
 import '../../home/application/dashboard.dart';
 import '../../home/presentation/quota_note.dart';
 import '../application/conversation_state.dart';
@@ -36,29 +38,33 @@ class _TutorPageState extends ConsumerState<TutorPage> {
 
       return PageScaffold(
         title: context.t('AI Tutor'),
+        band: Band(
+          lead: context.t('Talk out loud, make mistakes, and get feedback at the end.'),
+          mood: Mood.happy,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              QuotaNote(desk.quota, isOnTone: true),
+              Text(
+                context.t('One conversation lasts up to :duration.', {
+                  'duration': context.duration(desk.quota.maxSessionSeconds),
+                }),
+                style: context.texts.bodySmall?.copyWith(color: ink),
+              ),
+            ],
+          ),
+        ),
         onRefresh: () {
           ref.invalidate(conversationHistoryProvider);
 
           return ref.refresh(tutorDeskProvider.future);
         },
-        spacing: 28,
+        spacing: 32,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 4,
-            children: [
-              Text(context.t('Talk out loud, make mistakes, and get feedback at the end.')),
-              QuotaNote(desk.quota),
-              Muted(
-                context.t('One conversation lasts up to :duration.', {
-                  'duration': context.duration(desk.quota.maxSessionSeconds),
-                }),
-                style: context.texts.bodySmall,
-              ),
-            ],
-          ),
           if (desk.runningId != null)
             Panel(
+              tone: Tone.sun,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 12,
@@ -82,7 +88,7 @@ class _TutorPageState extends ConsumerState<TutorPage> {
           if (needsConsent)
             ConsentForm(consent: desk.consent, onSaved: () => setState(() => _isEditingConsent = false))
           else if (desk.tutors.isEmpty)
-            Muted(context.t('No tutors are available yet.'))
+            EmptyNote(context.t('No tutors are available yet.'))
           else
             _Choices(desk),
           if (recent.isNotEmpty)
@@ -92,7 +98,7 @@ class _TutorPageState extends ConsumerState<TutorPage> {
                 onPressed: () => context.push('/conversations'),
                 child: Text(context.t('See all')),
               ),
-              child: LinkGroup(children: [for (final item in recent) ConversationTile(item)]),
+              child: Column(spacing: 12, children: [for (final item in recent) ConversationTile(item)]),
             ),
           if (!needsConsent)
             Row(
@@ -148,7 +154,7 @@ class _ChoicesState extends ConsumerState<_Choices> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 24,
+      spacing: 32,
       children: [
         Section(
           title: context.t('Your level'),
@@ -167,12 +173,13 @@ class _ChoicesState extends ConsumerState<_Choices> {
         Section(
           title: context.t('Your tutor'),
           child: Column(
-            spacing: 8,
+            spacing: 12,
             children: [
               for (final item in desk.tutors)
                 _Option(
+                  tone: Tone.ofName(item.name),
                   isSelected: item.id == tutor.id,
-                  leading: TutorAvatar(item),
+                  leading: TutorAvatar(item, radius: 28),
                   title: item.name,
                   text: item.description,
                   onTap: () => setState(() => _tutorId = item.id),
@@ -183,11 +190,18 @@ class _ChoicesState extends ConsumerState<_Choices> {
         Section(
           title: context.t('What do you want to practise?'),
           child: Column(
-            spacing: 8,
+            spacing: 12,
             children: [
               for (final MapEntry(:key, value: (label, description)) in Labels.conversationModes.entries)
                 _Option(
                   isSelected: key == _mode,
+                  leading: ToneBadge(
+                    icon: switch (key) {
+                      'guided' => Icons.signpost,
+                      'roleplay' => Icons.theater_comedy,
+                      _ => Icons.forum,
+                    },
+                  ),
                   title: context.t(label),
                   text: context.t(description),
                   onTap: () => setState(() => _mode = key),
@@ -199,9 +213,9 @@ class _ChoicesState extends ConsumerState<_Choices> {
           Section(
             title: context.t(_mode == 'guided' ? 'Topic' : 'Scene'),
             child: fitting.isEmpty
-                ? Muted(context.t('Nothing here for this level yet. Try another level or free talk.'))
+                ? EmptyNote(context.t('Nothing here for this level yet. Try another level or free talk.'))
                 : Column(
-                    spacing: 8,
+                    spacing: 12,
                     children: [
                       for (final item in fitting)
                         _Option(
@@ -255,6 +269,7 @@ class _Option extends StatelessWidget {
     required this.text,
     required this.onTap,
     this.leading,
+    this.tone = Tone.coral,
   });
 
   final bool isSelected;
@@ -262,24 +277,26 @@ class _Option extends StatelessWidget {
   final String text;
   final VoidCallback onTap;
   final Widget? leading;
+  final Tone tone;
 
   @override
   Widget build(BuildContext context) => Semantics(
     inMutuallyExclusiveGroup: true,
     selected: isSelected,
-    child: Material(
-      color: isSelected ? context.colors.primaryContainer : Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: isSelected ? context.colors.primary : context.colors.outlineVariant),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
+    child: ToneScope(
+      tone: tone,
+      child: LinkCard(
+        isSelected: isSelected,
         leading: leading,
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text(text),
-        trailing: isSelected ? Icon(Icons.check, color: context.colors.primary) : null,
-        onTap: onTap,
+        title: title,
+        detail: text,
+        trailing: isSelected
+            ? ToneBadge(icon: Icons.check_rounded, size: 30, tone: tone)
+            : const SizedBox(width: 30),
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
       ),
     ),
   );

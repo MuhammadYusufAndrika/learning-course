@@ -7,11 +7,12 @@ use Laravel\Fortify\Features;
 
 abstract class TestCase extends BaseTestCase
 {
-    // Tes tidak bergantung pada hasil build frontend.
+    // Tes tidak bergantung pada hasil build frontend, juga saat server Vite dari `composer dev` sedang menyala.
     protected function setUp(): void
     {
         parent::setUp();
         $this->withoutVite();
+        config(['inertia.ssr.enabled' => false]);
     }
 
     protected function skipUnlessFortifyHas(string $feature, ?string $message = null): void

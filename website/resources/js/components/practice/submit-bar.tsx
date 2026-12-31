@@ -12,23 +12,24 @@ import { useT } from '@/lib/i18n';
 
 /** Tombol serahkan. Meminta kepastian hanya jika masih ada soal kosong. */
 export default function SubmitBar({
-    answered,
-    total,
+    missing,
     processing,
     label,
     onSubmit,
+    onReview,
 }: {
-    answered: number;
-    total: number;
+    missing: number;
     processing: boolean;
     label: string;
     onSubmit: () => void;
+    /** Menuju soal pertama yang masih kosong. */
+    onReview: () => void;
 }) {
     const t = useT();
-    const missing = total - answered;
     const button = (
         <Button
             size="lg"
+            className="ml-auto"
             disabled={processing}
             onClick={missing === 0 ? onSubmit : undefined}
         >
@@ -36,38 +37,35 @@ export default function SubmitBar({
         </Button>
     );
 
+    if (missing === 0) {
+        return button;
+    }
+
     return (
-        <div className="flex flex-wrap items-center gap-4 border-t pt-6">
-            {missing === 0 ? (
-                button
-            ) : (
-                <Dialog>
-                    <DialogTrigger asChild>{button}</DialogTrigger>
-                    <DialogContent>
-                        <DialogTitle>
-                            {t(':count questions are not finished', {
-                                count: missing,
-                            })}
-                        </DialogTitle>
-                        <DialogDescription>
-                            {t('Empty parts count as wrong.')}
-                        </DialogDescription>
-                        <DialogFooter>
-                            <DialogClose asChild>
-                                <Button variant="secondary">
-                                    {t('Continue answering')}
-                                </Button>
-                            </DialogClose>
-                            <Button disabled={processing} onClick={onSubmit}>
-                                {label}
-                            </Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
-            )}
-            <p className="text-sm text-muted-foreground tabular-nums">
-                {t(':answered of :total answered', { answered, total })}
-            </p>
-        </div>
+        <Dialog>
+            <DialogTrigger asChild>{button}</DialogTrigger>
+            <DialogContent>
+                <DialogTitle>
+                    {t(':count questions are not finished', { count: missing })}
+                </DialogTitle>
+                <DialogDescription>
+                    {t('Empty parts count as wrong.')}
+                </DialogDescription>
+                <DialogFooter>
+                    <Button
+                        variant="secondary"
+                        disabled={processing}
+                        onClick={onSubmit}
+                    >
+                        {label}
+                    </Button>
+                    <DialogClose asChild>
+                        <Button onClick={onReview}>
+                            {t('Continue answering')}
+                        </Button>
+                    </DialogClose>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     );
 }

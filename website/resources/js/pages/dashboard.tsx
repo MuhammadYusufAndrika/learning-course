@@ -1,14 +1,17 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { Flame } from 'lucide-react';
+import { AudioLines, Flame, Layers } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import ArticleDemo from '@/components/article-demo';
+import QuotaNote from '@/components/conversation/quota-note';
 import ActivityList from '@/components/learn/activity-list';
 import LessonRow from '@/components/learn/lesson-row';
-import QuotaNote from '@/components/conversation/quota-note';
-import ProgressBar from '@/components/learn/progress-bar';
+import ProgressRing from '@/components/learn/progress-ring';
 import XpBar from '@/components/learn/xp-bar';
+import PageBand from '@/components/page-band';
 import { Button } from '@/components/ui/button';
 import { useDuration, useT } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import { index as billing } from '@/routes/billing';
-import { index as conversation } from '@/routes/learn/conversation';
 import {
     index as learn,
     lesson as lessonRoute,
@@ -16,6 +19,7 @@ import {
 } from '@/routes/learn';
 import { show as attempt } from '@/routes/learn/assessment-attempts';
 import { index as assessments } from '@/routes/learn/assessments';
+import { index as conversation } from '@/routes/learn/conversation';
 import { cards } from '@/routes/learn/vocabulary';
 import { send } from '@/routes/verification';
 import type {
@@ -62,10 +66,34 @@ export default function Dashboard({
     );
 
     return (
-        <div className="grid gap-10">
+        <div className="grid gap-12">
             <Head title={t('Home')} />
+            <PageBand
+                title={t('Hallo, :name', { name: user.name })}
+                mood={today >= 100 ? 'happy' : 'idle'}
+                description={
+                    next ? (
+                        <>
+                            {next.course_title}
+                            <strong className="block font-display text-2xl">
+                                {next.title}
+                            </strong>
+                        </>
+                    ) : (
+                        t('Choose a course to begin')
+                    )
+                }
+                actions={
+                    <Button size="lg" variant="ink" asChild>
+                        <Link href={next ? lessonRoute(next.id) : learn()}>
+                            {next ? t('Continue learning') : t('See courses')}
+                        </Link>
+                    </Button>
+                }
+            />
+
             {user.email_verified_at === null && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-accent px-4 py-3 text-sm">
+                <div className="-mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sky-soft px-5 py-4">
                     <p>
                         {t(
                             'Please confirm your email address, so you can recover your account.',
@@ -83,141 +111,129 @@ export default function Dashboard({
                 </div>
             )}
 
-            <section>
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    {t('Hallo, :name', { name: user.name })}
-                </h1>
-                <div className="mt-4 flex flex-wrap items-end justify-between gap-6 rounded-2xl bg-primary p-6 text-primary-foreground">
-                    <div className="min-w-0">
-                        <p className="text-sm opacity-90">
-                            {next
-                                ? next.course_title
-                                : t('No lesson in progress')}
-                        </p>
-                        <p className="mt-1 text-2xl font-semibold">
-                            {next ? next.title : t('Choose a course to begin')}
-                        </p>
-                    </div>
-                    <Button size="lg" variant="secondary" asChild>
-                        <Link href={next ? lessonRoute(next.id) : learn()}>
-                            {next ? t('Continue learning') : t('See courses')}
-                        </Link>
-                    </Button>
-                </div>
-            </section>
-
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
-                <div>
-                    <dt className="text-sm text-muted-foreground">
-                        {t('Studied today')}
-                    </dt>
-                    <dd className="mt-1">
-                        <span className="text-xl font-semibold">
-                            {duration(summary.seconds_today)}
+            <section className="grid items-center gap-x-12 gap-y-8 md:grid-cols-[auto_1fr]">
+                <div className="flex items-center gap-5">
+                    <ProgressRing percent={today} label={t('Daily goal')}>
+                        <span className="font-display text-2xl font-extrabold tabular-nums">
+                            {today}%
                         </span>
-                        <ProgressBar
-                            percent={today}
-                            label={t('Daily goal')}
-                            className="mt-2"
-                        />
-                        <span className="mt-1 block text-sm text-muted-foreground">
-                            {t('Goal: :count min', {
+                    </ProgressRing>
+                    <div>
+                        <h2 className="text-xl font-bold">
+                            {today >= 100
+                                ? t('Today’s goal reached')
+                                : t('Studied today')}
+                        </h2>
+                        <p className="text-muted-foreground">
+                            {t(':time of :count min', {
+                                time: duration(summary.seconds_today),
                                 count: summary.daily_goal_minutes,
                             })}
+                        </p>
+                        <p
+                            className={cn(
+                                'mt-2 flex w-fit items-center gap-1.5 rounded-lg px-2.5 py-1 font-display font-bold',
+                                summary.streak_days > 0
+                                    ? 'bg-peach text-ink'
+                                    : 'bg-muted text-muted-foreground',
+                            )}
+                        >
+                            <Flame className="size-5" aria-hidden />
+                            {summary.streak_days > 0
+                                ? t(':count-day streak', {
+                                      count: summary.streak_days,
+                                  })
+                                : t('Study today to start a streak')}
+                        </p>
+                    </div>
+                </div>
+                <div className="grid gap-3">
+                    <XpBar rewards={rewards} />
+                    <p className="flex flex-wrap gap-x-6 gap-y-1">
+                        <Link
+                            href={progress()}
+                            className="font-semibold text-primary underline-offset-4 hover:underline"
+                        >
+                            {rewards.achievements_earned > 0
+                                ? t('Achievements (:count)', {
+                                      count: rewards.achievements_earned,
+                                  })
+                                : t('See achievements')}
+                        </Link>
+                        <span>
+                            {t(':count lessons finished', {
+                                count: summary.lessons_completed,
+                            })}
                         </span>
-                    </dd>
-                </div>
-                <div>
-                    <dt className="text-sm text-muted-foreground">
-                        {t('Days in a row')}
-                    </dt>
-                    <dd className="mt-1 flex items-center gap-2 text-xl font-semibold">
-                        {summary.streak_days}
-                        {summary.streak_days > 0 && (
-                            <Flame className="size-5 text-die" aria-hidden />
-                        )}
-                    </dd>
-                </div>
-                <div>
-                    <dt className="text-sm text-muted-foreground">
-                        {t('Lessons finished')}
-                    </dt>
-                    <dd className="mt-1 text-xl font-semibold">
-                        {summary.lessons_completed}
-                    </dd>
-                </div>
-                <div>
-                    <dt className="text-sm text-muted-foreground">
-                        {t('Your level')}
-                    </dt>
-                    <dd className="mt-1 text-xl font-semibold">
-                        {summary.current_level ?? (
+                        {summary.current_level ? (
+                            <span>
+                                {t('Your level')}: {summary.current_level}
+                            </span>
+                        ) : (
                             <Link
                                 href={assessments()}
-                                className="text-base font-medium text-primary underline underline-offset-4"
+                                className="font-semibold text-primary underline-offset-4 hover:underline"
                             >
                                 {t('Find out with the Placement Test')}
                             </Link>
                         )}
-                    </dd>
+                    </p>
                 </div>
-            </dl>
-
-            <section className="grid gap-4 rounded-lg border px-4 py-4 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8">
-                <XpBar rewards={rewards} />
-                <Button variant="outline" className="w-fit" asChild>
-                    <Link href={progress()}>
-                        {rewards.achievements_earned > 0
-                            ? t('Achievements (:count)', {
-                                  count: rewards.achievements_earned,
-                              })
-                            : t('See achievements')}
-                    </Link>
-                </Button>
             </section>
 
-            <section className="flex flex-wrap items-center justify-between gap-4 rounded-lg border px-4 py-4">
-                <div>
-                    <h2 className="font-medium">{t('AI Tutor')}</h2>
-                    <div className="mt-0.5 text-sm">
+            <section className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
+                <ArticleDemo className="dark:border-transparent" />
+                <div className="grid gap-5">
+                    <Shortcut
+                        tone="tone-coral"
+                        icon={AudioLines}
+                        title={t('Talk with an AI tutor')}
+                        href={conversation()}
+                        action={t('Start talking')}
+                    >
                         <QuotaNote quota={quota} />
                         <Link
                             href={billing()}
-                            className="text-muted-foreground underline underline-offset-4"
+                            className="underline underline-offset-4"
                         >
                             {t(':plan plan', { plan: subscription.plan.name })}
                         </Link>
-                    </div>
+                    </Shortcut>
+                    <Shortcut
+                        tone="tone-mint"
+                        icon={Layers}
+                        title={
+                            vocabulary.due > 0
+                                ? t(':count words are ready for review', {
+                                      count: vocabulary.due,
+                                  })
+                                : t('No words to review today')
+                        }
+                        href={cards(
+                            vocabulary.due > 0
+                                ? undefined
+                                : { query: { mode: 'practice' } },
+                        )}
+                        action={
+                            vocabulary.due > 0
+                                ? t('Review now')
+                                : t('Random practice')
+                        }
+                    >
+                        <p>{t('A few cards a day keep the words with you.')}</p>
+                    </Shortcut>
                 </div>
-                <Button variant="outline" asChild>
-                    <Link href={conversation()}>
-                        {t('Talk with an AI tutor')}
-                    </Link>
-                </Button>
             </section>
 
-            {vocabulary.due > 0 && (
-                <section className="flex flex-wrap items-center justify-between gap-4 rounded-lg border px-4 py-4">
-                    <p>
-                        {t(':count words are ready for review', {
-                            count: vocabulary.due,
-                        })}
-                    </p>
-                    <Button variant="outline" asChild>
-                        <Link href={cards()}>{t('Review now')}</Link>
-                    </Button>
-                </section>
-            )}
-
-            <div className="grid gap-10 lg:grid-cols-2">
+            <div className="grid gap-12 lg:grid-cols-[1.35fr_1fr]">
                 {recommended.length > 0 && (
-                    <section>
-                        <h2 className="mb-3 text-lg font-semibold">
+                    <section className="tone-sky">
+                        <h2 className="mb-4 text-2xl font-extrabold tracking-tight">
                             {next
                                 ? t('After that')
                                 : t('Good lessons to start with')}
                         </h2>
-                        <ul className="divide-y overflow-hidden rounded-lg border">
+                        <ul className="grid gap-4">
                             {recommended.map((lesson, i) => (
                                 <li key={lesson.id}>
                                     <LessonRow
@@ -230,17 +246,17 @@ export default function Dashboard({
                         </ul>
                     </section>
                 )}
-                <section>
-                    <h2 className="mb-3 text-lg font-semibold">
+                <section className="tone-lilac">
+                    <h2 className="mb-4 text-2xl font-extrabold tracking-tight">
                         {t('Recent activity')}
                     </h2>
                     <ActivityList activities={activities} />
                     {latest && (
-                        <p className="mt-3 text-sm">
+                        <p className="mt-5">
                             {t('Latest test')}:{' '}
                             <Link
                                 href={attempt(latest.id)}
-                                className="font-medium underline underline-offset-4"
+                                className="font-semibold text-primary underline-offset-4 hover:underline"
                             >
                                 {latest.title}
                             </Link>{' '}
@@ -249,6 +265,43 @@ export default function Dashboard({
                     )}
                 </section>
             </div>
+        </div>
+    );
+}
+
+/** Bidang berwarna menuju satu kegiatan. */
+function Shortcut({
+    tone,
+    icon: Icon,
+    title,
+    href,
+    action,
+    children,
+}: {
+    tone: string;
+    icon: LucideIcon;
+    title: string;
+    href: React.ComponentProps<typeof Link>['href'];
+    action: string;
+    children: React.ReactNode;
+}) {
+    return (
+        <div
+            className={cn(
+                tone,
+                'flex flex-col items-start justify-between gap-5 rounded-[2rem] bg-tone p-6 text-ink',
+            )}
+        >
+            <div>
+                <Icon className="mb-3 size-8" aria-hidden />
+                <h2 className="text-2xl leading-tight font-extrabold tracking-tight">
+                    {title}
+                </h2>
+                <div className="mt-1.5">{children}</div>
+            </div>
+            <Button variant="paper" asChild>
+                <Link href={href}>{action}</Link>
+            </Button>
         </div>
     );
 }

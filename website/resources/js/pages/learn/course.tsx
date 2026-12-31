@@ -1,10 +1,12 @@
 import { Head, Link } from '@inertiajs/react';
 import AssessmentLink from '@/components/learn/assessment-link';
 import CourseOutline from '@/components/learn/course-outline';
+import GoalList from '@/components/learn/goal-list';
 import ProgressBar from '@/components/learn/progress-bar';
+import PageBand from '@/components/page-band';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/lib/i18n';
-import { lesson as lessonRoute } from '@/routes/learn';
+import { index as learn, lesson as lessonRoute } from '@/routes/learn';
 import type { AssessmentSummary, Course } from '@/types';
 
 export default function LearnCourse({
@@ -21,24 +23,37 @@ export default function LearnCourse({
         .find((lesson) => !lesson.is_completed && !lesson.is_locked);
 
     return (
-        <div className="grid gap-10">
+        <div className="grid gap-12">
             <Head title={course.title} />
-            <header>
-                <p className="font-medium text-primary">{course.level}</p>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight">
-                    {course.title}
-                </h1>
-                <p className="mt-2 max-w-prose text-muted-foreground">
-                    {course.description}
-                </p>
+            <PageBand
+                back={{ href: learn(), label: t('Learn') }}
+                title={course.title}
+                description={course.description}
+                mood={progress?.percent === 100 ? 'happy' : 'idle'}
+                actions={
+                    next && (
+                        <Button size="lg" variant="ink" asChild>
+                            <Link href={lessonRoute(next.id)}>
+                                {progress && progress.completed > 0
+                                    ? t('Continue: :title', {
+                                          title: next.title,
+                                      })
+                                    : t('Start with: :title', {
+                                          title: next.title,
+                                      })}
+                            </Link>
+                        </Button>
+                    )
+                }
+            >
                 {progress && (
-                    <div className="mt-5 flex max-w-md items-center gap-3">
+                    <div className="mt-6 flex max-w-md items-center gap-3">
                         <ProgressBar
                             percent={progress.percent}
                             label={t('Progress')}
-                            className="flex-1"
+                            className="flex-1 bg-white/60 [--fill:var(--ink)]"
                         />
-                        <span className="text-sm tabular-nums">
+                        <span className="font-semibold tabular-nums">
                             {t(':completed of :total lessons', {
                                 completed: progress.completed,
                                 total: progress.total,
@@ -46,35 +61,25 @@ export default function LearnCourse({
                         </span>
                     </div>
                 )}
-                {next && (
-                    <Button size="lg" className="mt-5" asChild>
-                        <Link href={lessonRoute(next.id)}>
-                            {progress && progress.completed > 0
-                                ? t('Continue: :title', { title: next.title })
-                                : t('Start with: :title', {
-                                      title: next.title,
-                                  })}
-                        </Link>
-                    </Button>
-                )}
-            </header>
+            </PageBand>
             {course.objectives.length > 0 && (
                 <section>
-                    <h2 className="text-lg font-semibold">
+                    <h2 className="text-2xl font-extrabold tracking-tight">
                         {t('What you will be able to do')}
                     </h2>
-                    <ul className="mt-2 grid max-w-prose list-disc gap-1 pl-5">
-                        {course.objectives.map((goal) => (
-                            <li key={goal}>{goal}</li>
-                        ))}
-                    </ul>
+                    <GoalList
+                        goals={course.objectives}
+                        className="mt-4 max-w-none sm:grid-cols-2"
+                    />
                 </section>
             )}
-            <CourseOutline course={course} linked />
+            <CourseOutline course={course} linked nextId={next?.id} />
             {assessments.length > 0 && (
-                <section>
-                    <h2 className="mb-3 text-lg font-semibold">{t('Tests')}</h2>
-                    <div className="grid gap-2">
+                <section className="tone-lilac">
+                    <h2 className="mb-4 text-2xl font-extrabold tracking-tight">
+                        {t('Tests')}
+                    </h2>
+                    <div className="grid gap-x-3 gap-y-4 sm:grid-cols-2">
                         {assessments.map((assessment) => (
                             <AssessmentLink
                                 key={assessment.id}

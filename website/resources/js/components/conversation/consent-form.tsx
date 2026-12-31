@@ -46,10 +46,10 @@ export default function ConsentForm({
     return (
         <section
             aria-labelledby="consent-title"
-            className="grid gap-5 rounded-2xl bg-accent p-6 text-accent-foreground"
+            className="grid gap-6 rounded-[2rem] bg-tone-soft p-6 sm:p-8"
         >
             <div>
-                <h2 id="consent-title" className="text-lg font-semibold">
+                <h2 id="consent-title" className="text-2xl font-extrabold">
                     {t('Your voice and your privacy')}
                 </h2>
                 <p className="mt-1 max-w-prose">
@@ -72,11 +72,14 @@ export default function ConsentForm({
                     <div>
                         <label
                             htmlFor={`consent-${name}`}
-                            className="font-medium"
+                            className="text-lg font-semibold"
                         >
                             {title}
                         </label>
-                        <p id={`consent-${name}-detail`} className="text-sm">
+                        <p
+                            id={`consent-${name}-detail`}
+                            className="text-muted-foreground"
+                        >
                             {detail}
                         </p>
                     </div>
@@ -84,6 +87,7 @@ export default function ConsentForm({
             ))}
             <div className="flex flex-wrap items-center gap-3">
                 <Button
+                    size="lg"
                     onClick={save}
                     disabled={
                         state === 'saving' || (!choice.voice && !consent.voice)

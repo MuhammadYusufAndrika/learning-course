@@ -1,5 +1,9 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { Eye, EyeOff, Layers, Search } from 'lucide-react';
+import { useState } from 'react';
 import VocabularyItem from '@/components/learn/vocabulary-item';
+import Mascot from '@/components/mascot';
+import PageBand from '@/components/page-band';
 import Pager from '@/components/pager';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,7 +20,7 @@ type Props = {
 };
 
 const selectClass =
-    'h-9 rounded-md border border-input bg-background px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+    'h-11 rounded-xl border-2 border-input bg-background px-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
 
 export default function VocabularyIndex({
     vocabularies,
@@ -26,6 +30,7 @@ export default function VocabularyIndex({
     stats,
 }: Props) {
     const t = useT();
+    const [isHidden, setIsHidden] = useState(false);
     const lists = [
         ['', t('All words')],
         ['learned', t('Learned (:count)', { count: stats.learned })],
@@ -36,31 +41,33 @@ export default function VocabularyIndex({
     return (
         <div className="grid gap-8">
             <Head title={t('Vocabulary')} />
-            <div className="flex flex-wrap items-center justify-between gap-4">
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    {t('Vocabulary')}
-                </h1>
-                <div className="flex flex-wrap gap-2">
-                    <Button
-                        asChild
-                        variant={stats.due > 0 ? 'default' : 'outline'}
-                    >
-                        <Link href={cards()}>
-                            {t('Review (:count)', { count: stats.due })}
-                        </Link>
-                    </Button>
-                    <Button variant="outline" asChild>
-                        <Link href={cards({ query: { mode: 'practice' } })}>
-                            {t('Random practice')}
-                        </Link>
-                    </Button>
-                </div>
-            </div>
+            <PageBand
+                title={t('Vocabulary')}
+                description={t(
+                    'Blue is der, red is die, green is das. Learn the colour together with the word.',
+                )}
+                mood={stats.due > 0 ? 'idle' : 'happy'}
+                actions={
+                    <>
+                        <Button size="lg" variant="ink" asChild>
+                            <Link href={cards()}>
+                                <Layers />
+                                {t('Review (:count)', { count: stats.due })}
+                            </Link>
+                        </Button>
+                        <Button size="lg" variant="paper" asChild>
+                            <Link href={cards({ query: { mode: 'practice' } })}>
+                                {t('Random practice')}
+                            </Link>
+                        </Button>
+                    </>
+                }
+            />
 
             <div>
                 <nav
                     aria-label={t('Lists')}
-                    className="mb-4 flex flex-wrap gap-1"
+                    className="mb-5 flex flex-wrap gap-2"
                 >
                     {lists.map(([value, label]) => (
                         <Link
@@ -71,7 +78,7 @@ export default function VocabularyIndex({
                             aria-current={
                                 filters.list === value ? 'page' : undefined
                             }
-                            className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current]:bg-accent aria-[current]:text-accent-foreground"
+                            className="rounded-xl bg-muted px-4 py-2 font-display font-semibold hover:bg-tone-soft focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current]:bg-tone aria-[current]:text-ink"
                         >
                             {label}
                         </Link>
@@ -115,23 +122,44 @@ export default function VocabularyIndex({
                             </option>
                         ))}
                     </select>
-                    <Button type="submit" variant="secondary">
+                    <Button type="submit" variant="outline" className="h-11">
+                        <Search />
                         {t('Search')}
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        className="h-11"
+                        aria-pressed={isHidden}
+                        onClick={() => setIsHidden(!isHidden)}
+                    >
+                        {isHidden ? <Eye /> : <EyeOff />}
+                        {isHidden ? t('Show meanings') : t('Hide meanings')}
                     </Button>
                 </Form>
 
                 {vocabularies.data.length === 0 ? (
-                    <p className="mt-6 text-muted-foreground">
-                        {filters.list === 'learned'
-                            ? t('Words from lessons you finish appear here.')
-                            : filters.list === ''
-                              ? t('No words match this search.')
-                              : t('No words in this list yet.')}
-                    </p>
+                    <div className="mt-8 flex flex-wrap items-center gap-6">
+                        <Mascot mood="think" />
+                        <p className="max-w-sm text-lg">
+                            {filters.list === 'learned'
+                                ? t(
+                                      'Words from lessons you finish appear here.',
+                                  )
+                                : filters.list === ''
+                                  ? t('No words match this search.')
+                                  : t('No words in this list yet.')}
+                        </p>
+                    </div>
                 ) : (
-                    <ul className="mt-4 grid gap-x-10 border-t lg:grid-cols-2">
+                    <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                         {vocabularies.data.map((word) => (
-                            <VocabularyItem key={word.id} word={word} />
+                            <VocabularyItem
+                                // Menutup lagi semua kartu saat pilihannya diganti.
+                                key={`${word.id}:${isHidden}`}
+                                word={word}
+                                isHidden={isHidden}
+                            />
                         ))}
                     </ul>
                 )}

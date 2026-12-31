@@ -4,6 +4,8 @@ import EvaluationView from '@/components/conversation/evaluation-view';
 import QuotaNote from '@/components/conversation/quota-note';
 import TranscriptView from '@/components/conversation/transcript-view';
 import TutorAvatar from '@/components/conversation/tutor-avatar';
+import Mascot from '@/components/mascot';
+import PageBand from '@/components/page-band';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -14,7 +16,6 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import { Spinner } from '@/components/ui/spinner';
 import { clock, useFormatDate, useT } from '@/lib/i18n';
 import { conversationModes } from '@/lib/labels';
 import { pricing } from '@/routes';
@@ -43,12 +44,20 @@ export default function ConversationResult({
     return (
         <div className="grid gap-10">
             <Head title={title} />
-            <header className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-accent p-6 text-accent-foreground">
-                <div className="flex items-center gap-4">
-                    <TutorAvatar tutor={session.tutor} className="size-14" />
-                    <div>
-                        <h1 className="text-xl font-semibold">{title}</h1>
-                        <p className="text-sm">
+            <PageBand
+                back={{ href: index(), label: t('AI Tutor') }}
+                title={
+                    <span className="flex items-center gap-4">
+                        <TutorAvatar
+                            tutor={session.tutor}
+                            className="size-16 rounded-full ring-4 ring-white"
+                        />
+                        {title}
+                    </span>
+                }
+                description={
+                    <>
+                        <p>
                             {[
                                 session.tutor?.name,
                                 session.level,
@@ -57,24 +66,26 @@ export default function ConversationResult({
                                 .filter(Boolean)
                                 .join(' · ')}
                         </p>
-                        <p className="mt-1 text-sm">
+                        <p className="font-semibold">
                             {t('You talked for :time.', {
                                 time: clock(session.billed_seconds ?? 0),
                             })}{' '}
                             {reason}
                         </p>
-                    </div>
-                </div>
-                <div className="grid justify-items-start gap-2 text-sm">
-                    <QuotaNote quota={quota} />
-                    <Button asChild>
-                        <Link href={index()}>{t('Talk again')}</Link>
-                    </Button>
-                </div>
-            </header>
+                    </>
+                }
+                actions={
+                    <>
+                        <Button size="lg" variant="ink" asChild>
+                            <Link href={index()}>{t('Talk again')}</Link>
+                        </Button>
+                        <QuotaNote quota={quota} />
+                    </>
+                }
+            />
 
             {session.is_locked ? (
-                <section className="grid justify-items-start gap-4 rounded-lg border p-6">
+                <section className="grid justify-items-start gap-4 rounded-[2rem] bg-tone-soft p-6 text-lg">
                     <p className="max-w-prose">
                         {t(
                             'Your plan only opens your latest conversations. This one is kept and opens again with a paid plan.',
@@ -88,10 +99,10 @@ export default function ConversationResult({
                 <Content session={session} />
             )}
 
-            <footer className="flex flex-wrap items-center justify-between gap-4 border-t pt-6">
+            <footer className="flex flex-wrap items-center justify-between gap-4 border-t-2 pt-6">
                 <Link
                     href={history()}
-                    className="font-medium underline underline-offset-4"
+                    className="font-semibold text-primary underline-offset-4 hover:underline"
                 >
                     {t('All conversations')}
                 </Link>
@@ -109,7 +120,7 @@ function Content({ session }: { session: Conversation }) {
             <Feedback session={session} />
 
             <section>
-                <h2 className="mb-4 text-lg font-semibold">
+                <h2 className="mb-5 text-2xl font-extrabold tracking-tight">
                     {t('Conversation')}
                 </h2>
                 {session.messages.length > 0 ? (
@@ -146,7 +157,7 @@ function Feedback({ session }: { session: Conversation }) {
             return <Pending />;
         case 'not_enough_speech':
             return (
-                <p className="max-w-prose">
+                <p className="max-w-prose text-lg">
                     {t(
                         'You spoke less than 30 seconds, so there is no score this time. Try to answer in longer sentences next time.',
                     )}
@@ -190,8 +201,11 @@ function Pending() {
     }, [start, stop]);
 
     return (
-        <p role="status" className="flex items-center gap-3">
-            <Spinner />
+        <p
+            role="status"
+            className="flex items-center gap-4 text-lg font-medium"
+        >
+            <Mascot mood="think" className="size-20 animate-pulse" />
             {t('Your feedback is being written. This takes about a minute.')}
         </p>
     );

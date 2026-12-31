@@ -8,10 +8,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+    --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Gabarito', ui-rounded, system-ui, sans-serif;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -45,6 +43,27 @@
     --color-input: var(--input);
     --color-ring: var(--ring);
 
+    --color-ink: var(--ink);
+
+    --color-sun: var(--sun);
+    --color-sun-soft: var(--sun-soft);
+    --color-sun-strong: var(--sun-strong);
+    --color-sky: var(--sky);
+    --color-sky-soft: var(--sky-soft);
+    --color-sky-strong: var(--sky-strong);
+    --color-coral: var(--coral);
+    --color-coral-soft: var(--coral-soft);
+    --color-coral-strong: var(--coral-strong);
+    --color-mint: var(--mint);
+    --color-mint-soft: var(--mint-soft);
+    --color-mint-strong: var(--mint-strong);
+    --color-lilac: var(--lilac);
+    --color-lilac-soft: var(--lilac-soft);
+    --color-lilac-strong: var(--lilac-strong);
+    --color-peach: var(--peach);
+    --color-peach-soft: var(--peach-soft);
+    --color-peach-strong: var(--peach-strong);
+
     --color-der: var(--der);
     --color-die: var(--die);
     --color-das: var(--das);
@@ -66,92 +85,294 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* `bg-tone`, `bg-tone-soft`, dan `text-tone-strong` mengikuti kelas `tone-*` terdekat. */
+@theme inline {
+    --color-tone: var(--tone);
+    --color-tone-soft: var(--tone-soft);
+    --color-tone-strong: var(--tone-strong);
+}
+
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.22 0.02 215);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.43 0.075 205);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.95 0.03 200);
-    --accent-foreground: oklch(0.3 0.05 205);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.6 0.09 205);
+    /* Tulisan di atas warna cerah selalu tinta gelap, juga di mode gelap. */
+    --ink: #1f1b3d;
+    --background: #ffffff;
+    --foreground: #1f1b3d;
+    --card: #ffffff;
+    --card-foreground: #1f1b3d;
+    --popover: #ffffff;
+    --popover-foreground: #1f1b3d;
+    --primary: #2f4df0;
+    --primary-foreground: #ffffff;
+    --primary-edge: #1e33b3;
+    --secondary: #f1f0f9;
+    --secondary-foreground: #1f1b3d;
+    --muted: #f5f4fb;
+    --muted-foreground: #5d5a78;
+    --accent: #e8ecff;
+    --accent-foreground: #1f1b3d;
+    --destructive: #d42a3f;
+    --destructive-foreground: #c72a3c;
+    --destructive-edge: #981a2b;
+    --border: #e3e1ef;
+    --input: #cfccdf;
+    --ring: #2f4df0;
+
+    /* Enam warna cerah. `soft` untuk bidang, `strong` untuk tulisan dan ikon di atas putih. */
+    --sun: #ffd43b;
+    --sun-soft: #fff5cf;
+    --sun-strong: #8f5a00;
+    --sky: #7ccbff;
+    --sky-soft: #e4f4ff;
+    --sky-strong: #0a5fc4;
+    --coral: #ff9d8f;
+    --coral-soft: #ffebe7;
+    --coral-strong: #c72a3c;
+    --mint: #74e0a4;
+    --mint-soft: #e0f9ea;
+    --mint-strong: #0b7a45;
+    --lilac: #c5b0ff;
+    --lilac-soft: #f0ebff;
+    --lilac-strong: #6538d6;
+    --peach: #ffb45e;
+    --peach-soft: #ffefdb;
+    --peach-strong: #a84a00;
+
     /* Warna artikel yang lazim dipakai di kelas bahasa Jerman. */
-    --der: oklch(0.48 0.16 255);
-    --die: oklch(0.52 0.19 20);
-    --das: oklch(0.48 0.12 150);
-    --success: oklch(0.48 0.12 150);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.975 0.008 200);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.43 0.075 205);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.93 0.025 200);
-    --sidebar-accent-foreground: oklch(0.3 0.05 205);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --der: #0a5fc4;
+    --die: #c72a3c;
+    --das: #0b7a45;
+    --success: #0b7a45;
+    --chart-1: #2f4df0;
+    --chart-2: #0b7a45;
+    --chart-3: #c72a3c;
+    --chart-4: #a84a00;
+    --chart-5: #6538d6;
+    --radius: 0.875rem;
+    --sidebar: #fafaff;
+    --sidebar-foreground: #1f1b3d;
+    --sidebar-primary: #2f4df0;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e8ecff;
+    --sidebar-accent-foreground: #1f1b3d;
+    --sidebar-border: #e3e1ef;
+    --sidebar-ring: #2f4df0;
 }
 
 .dark {
-    --background: oklch(0.18 0.012 215);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.21 0.014 215);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.21 0.014 215);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.8 0.09 200);
-    --primary-foreground: oklch(0.2 0.03 210);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.29 0.03 205);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.6 0.08 200);
-    --der: oklch(0.78 0.11 250);
-    --die: oklch(0.76 0.14 20);
-    --das: oklch(0.8 0.13 150);
-    --success: oklch(0.8 0.13 150);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.21 0.014 215);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.8 0.09 200);
-    --sidebar-primary-foreground: oklch(0.2 0.03 210);
-    --sidebar-accent: oklch(0.29 0.03 205);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --background: #17152b;
+    --foreground: #f4f2ff;
+    --card: #211e3a;
+    --card-foreground: #f4f2ff;
+    --popover: #211e3a;
+    --popover-foreground: #f4f2ff;
+    --primary: #8ea2ff;
+    --primary-foreground: #17152b;
+    --primary-edge: #5a6fd6;
+    --secondary: #2d2a4a;
+    --secondary-foreground: #f4f2ff;
+    --muted: #26233f;
+    --muted-foreground: #a9a5c7;
+    --accent: #2f3366;
+    --accent-foreground: #f4f2ff;
+    --destructive: #b3283a;
+    --destructive-foreground: #ffb3a8;
+    --destructive-edge: #7a1826;
+    --border: #35325a;
+    --input: #4b4775;
+    --ring: #8ea2ff;
+    --sun-soft: #3b3316;
+    --sun-strong: #ffd965;
+    --sky-soft: #16324d;
+    --sky-strong: #9ad6ff;
+    --coral-soft: #4a2429;
+    --coral-strong: #ffb3a8;
+    --mint-soft: #173c2b;
+    --mint-strong: #8be8b4;
+    --lilac-soft: #33285c;
+    --lilac-strong: #d0c0ff;
+    --peach-soft: #452d14;
+    --peach-strong: #ffc583;
+    --der: #9ad6ff;
+    --die: #ffb3a8;
+    --das: #8be8b4;
+    --success: #8be8b4;
+    --chart-1: #8ea2ff;
+    --chart-2: #74e0a4;
+    --chart-3: #ff9d8f;
+    --chart-4: #ffb45e;
+    --chart-5: #c5b0ff;
+    --sidebar: #1c1933;
+    --sidebar-foreground: #f4f2ff;
+    --sidebar-primary: #8ea2ff;
+    --sidebar-primary-foreground: #17152b;
+    --sidebar-accent: #2f3366;
+    --sidebar-accent-foreground: #f4f2ff;
+    --sidebar-border: #35325a;
+    --sidebar-ring: #8ea2ff;
+}
+
+@utility tone-sun {
+    --tone: var(--sun);
+    --tone-soft: var(--sun-soft);
+    --tone-strong: var(--sun-strong);
+}
+
+@utility tone-sky {
+    --tone: var(--sky);
+    --tone-soft: var(--sky-soft);
+    --tone-strong: var(--sky-strong);
+}
+
+@utility tone-coral {
+    --tone: var(--coral);
+    --tone-soft: var(--coral-soft);
+    --tone-strong: var(--coral-strong);
+}
+
+@utility tone-mint {
+    --tone: var(--mint);
+    --tone-soft: var(--mint-soft);
+    --tone-strong: var(--mint-strong);
+}
+
+@utility tone-lilac {
+    --tone: var(--lilac);
+    --tone-soft: var(--lilac-soft);
+    --tone-strong: var(--lilac-strong);
+}
+
+@utility tone-peach {
+    --tone: var(--peach);
+    --tone-soft: var(--peach-soft);
+    --tone-strong: var(--peach-strong);
+}
+
+/* Permukaan yang turun saat ditekan, seperti tombol sungguhan. Warnanya dari `--edge`. */
+@utility press {
+    box-shadow: 0 var(--depth, 4px) 0 0 var(--edge, var(--border));
+    transition:
+        transform 90ms ease-out,
+        box-shadow 90ms ease-out,
+        background-color 150ms,
+        border-color 150ms,
+        color 150ms;
+
+    &:active:not(:disabled) {
+        transform: translateY(var(--depth, 4px));
+        box-shadow: 0 0 0 0 var(--edge, var(--border));
+    }
+
+    &:has(input:checked) {
+        transform: translateY(calc(var(--depth, 4px) - 1px));
+        box-shadow: 0 1px 0 0 var(--edge, var(--border));
+    }
+}
+
+/* Bidang warna selebar layar di dalam wadah yang lebih sempit. Induknya memakai `overflow-x-clip`. */
+@utility band {
+    position: relative;
+    isolation: isolate;
+    color: var(--ink);
+
+    &::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset-block: 0;
+        left: 50%;
+        width: calc(100vw + 4px);
+        transform: translateX(-50%);
+        background: var(--tone);
+        transition: background-color 250ms;
+    }
 }
 
 @layer base {
+    :root {
+        --tone: var(--sun);
+        --tone-soft: var(--sun-soft);
+        --tone-strong: var(--sun-strong);
+    }
+
     * {
         @apply border-border outline-ring/50;
     }
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    h1,
+    h2,
+    h3,
+    legend {
+        @apply font-display text-balance;
+    }
+
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
+/* Maskot berkedip, dan menyusul gerak lain hanya jika perangkat mengizinkannya. */
+@keyframes blink {
+    0%,
+    94%,
+    100% {
+        transform: scaleY(1);
+    }
+    97% {
+        transform: scaleY(0.08);
+    }
+}
+
+@keyframes hop {
+    0%,
+    100% {
+        transform: translateY(0) rotate(0);
+    }
+    30% {
+        transform: translateY(-14%) rotate(-5deg);
+    }
+    60% {
+        transform: translateY(0) rotate(4deg);
+    }
+}
+
+@keyframes wobble {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-6px) rotate(-3deg);
+    }
+    75% {
+        transform: translateX(6px) rotate(3deg);
+    }
+}
+
+@keyframes letter-fall {
+    from {
+        transform: translate3d(0, -15vh, 0) rotate(0);
+        opacity: 1;
+    }
+    80% {
+        opacity: 1;
+    }
+    to {
+        transform: translate3d(var(--drift), 105vh, 0) rotate(var(--spin));
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 }

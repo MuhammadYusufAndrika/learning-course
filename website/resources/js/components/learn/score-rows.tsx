@@ -17,13 +17,13 @@ export default function ScoreRows({ rows }: { rows: ScoreRow[] }) {
             {rows.map((row) => (
                 <li
                     key={row.key}
-                    className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 text-sm sm:grid-cols-[14rem_1fr_7rem]"
+                    className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 sm:grid-cols-[14rem_1fr_7rem]"
                 >
                     <span className="min-w-0">
                         {row.href ? (
                             <Link
                                 href={row.href}
-                                className="font-medium underline underline-offset-4"
+                                className="font-semibold text-primary underline-offset-4 hover:underline"
                             >
                                 {row.label}
                             </Link>
@@ -32,7 +32,7 @@ export default function ScoreRows({ rows }: { rows: ScoreRow[] }) {
                         )}
                     </span>
                     <span className="text-right sm:order-last sm:text-left">
-                        <span className="font-semibold tabular-nums">
+                        <span className="font-display text-lg font-bold tabular-nums">
                             {row.value}
                         </span>
                         {row.note && (

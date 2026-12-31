@@ -1,4 +1,5 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
+import PageBand from '@/components/page-band';
 import Pager from '@/components/pager';
 import { Button } from '@/components/ui/button';
 import { useFormatDate, useT } from '@/lib/i18n';
@@ -17,41 +18,44 @@ export default function Notifications({
     const { unreadNotifications: unread } = usePage().props;
 
     return (
-        <div className="grid gap-6">
+        <div className="grid gap-8">
             <Head title={t('Notifications')} />
-            <div className="flex flex-wrap items-center justify-between gap-4">
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    {t('Notifications')}
-                </h1>
-                {unread > 0 && (
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                            router.post(read(), {}, { preserveScroll: true })
-                        }
-                    >
-                        {t('Mark all as read')}
-                    </Button>
-                )}
-            </div>
+            <PageBand
+                title={t('Notifications')}
+                actions={
+                    unread > 0 && (
+                        <Button
+                            variant="paper"
+                            onClick={() =>
+                                router.post(
+                                    read(),
+                                    {},
+                                    { preserveScroll: true },
+                                )
+                            }
+                        >
+                            {t('Mark all as read')}
+                        </Button>
+                    )
+                }
+            />
             {notifications.data.length === 0 ? (
-                <p className="text-muted-foreground">
+                <p className="max-w-prose text-lg text-muted-foreground">
                     {t(
                         'Nothing here yet. News about your plan, payments, and AI minutes will show up here.',
                     )}
                 </p>
             ) : (
-                <ul className="divide-y overflow-hidden rounded-lg border">
+                <ul className="divide-y-2 border-y-2">
                     {notifications.data.map((item) => (
                         <li key={item.id}>
                             <Link
                                 href={open(item.id)}
-                                className="flex gap-3 px-4 py-3 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+                                className="flex gap-4 rounded-lg px-2 py-4 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                             >
                                 <span
                                     className={cn(
-                                        'mt-2 size-2 shrink-0 rounded-full',
+                                        'mt-2 size-3 shrink-0 rounded-full',
                                         item.read_at === null && 'bg-primary',
                                     )}
                                     aria-hidden
@@ -59,9 +63,9 @@ export default function Notifications({
                                 <span className="min-w-0">
                                     <span
                                         className={cn(
-                                            'block',
+                                            'block text-lg',
                                             item.read_at === null &&
-                                                'font-semibold',
+                                                'font-bold',
                                         )}
                                     >
                                         {item.title}
@@ -72,9 +76,7 @@ export default function Notifications({
                                             </span>
                                         )}
                                     </span>
-                                    <span className="block text-sm">
-                                        {item.body}
-                                    </span>
+                                    <span className="block">{item.body}</span>
                                     <span className="mt-1 block text-sm text-muted-foreground">
                                         {formatDate(item.created_at)}
                                     </span>
@@ -87,7 +89,7 @@ export default function Notifications({
             <Pager page={notifications} />
             <Link
                 href={edit()}
-                className="text-sm font-medium underline underline-offset-4"
+                className="w-fit font-semibold text-primary underline-offset-4 hover:underline"
             >
                 {t('Choose which emails you get')}
             </Link>

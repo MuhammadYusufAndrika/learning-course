@@ -2,45 +2,87 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/api/failure.dart';
+import '../../../core/config.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/mascot.dart';
+
+/// Sapaan maskot di atas formulir: satu frasa Jerman beserta artinya. Sama seperti di website.
+enum Greeting {
+  back('Schön, dass du wieder da bist!', 'Senang Anda kembali!'),
+  welcome('Herzlich willkommen!', 'Selamat datang!'),
+  noProblem('Kein Problem!', 'Tidak masalah!');
+
+  const Greeting(this.german, this.meaning);
+
+  final String german;
+  final String meaning;
+}
+
+/// Dikirim [Field] kata sandi ke atas, supaya maskotnya menutup mata.
+class _SecretFocus extends Notification {
+  const _SecretFocus({required this.hasFocus});
+
+  final bool hasFocus;
+}
 
 /// Kerangka halaman masuk dan pendaftaran.
-class FormPage extends StatelessWidget {
-  const FormPage({super.key, required this.title, this.intro, required this.children});
+class FormPage extends StatefulWidget {
+  const FormPage({
+    super.key,
+    required this.title,
+    required this.greeting,
+    this.intro,
+    this.hasError = false,
+    required this.children,
+  });
 
   final String title;
+  final Greeting greeting;
   final String? intro;
+  final bool hasError;
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(),
-    body: SafeArea(
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: AutofillGroup(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 16,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      style: context.texts.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  if (intro != null) Text(intro!),
-                  ...children,
-                ],
-              ),
-            ),
+  State<FormPage> createState() => _FormPageState();
+}
+
+class _FormPageState extends State<FormPage> {
+  bool _isHiding = false;
+
+  bool _onSecret(_SecretFocus notification) {
+    setState(() => _isHiding = notification.hasFocus);
+
+    return true;
+  }
+
+  @override
+  Widget build(BuildContext context) => NotificationListener<_SecretFocus>(
+    onNotification: _onSecret,
+    child: PageScaffold(
+      title: Config.appName,
+      band: Band(
+        heading: widget.greeting.german,
+        headingLocale: const Locale('de'),
+        lead: widget.greeting.meaning,
+        mood: _isHiding
+            ? Mood.shy
+            : widget.hasError
+            ? Mood.oops
+            : Mood.idle,
+      ),
+      children: [
+        AutofillGroup(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 18,
+            children: [
+              Semantics(header: true, child: Text(widget.title, style: context.texts.headlineMedium)),
+              if (widget.intro != null) Text(widget.intro!),
+              ...widget.children,
+            ],
           ),
         ),
-      ),
+      ],
     ),
   );
 }
@@ -68,23 +110,34 @@ class Field extends StatelessWidget {
   final VoidCallback? onSubmitted;
 
   @override
-  Widget build(BuildContext context) => TextField(
-    controller: controller,
-    obscureText: isSecret,
-    keyboardType: keyboard,
-    autofillHints: autofill,
-    autocorrect: false,
-    enableSuggestions: !isSecret,
-    textInputAction: onSubmitted == null ? TextInputAction.next : TextInputAction.done,
-    onSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
-    decoration: InputDecoration(
-      labelText: label,
-      errorText: error,
-      errorMaxLines: 4,
-      helperText: helper,
-      helperMaxLines: 3,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final field = TextField(
+      controller: controller,
+      obscureText: isSecret,
+      keyboardType: keyboard,
+      autofillHints: autofill,
+      autocorrect: false,
+      enableSuggestions: !isSecret,
+      textInputAction: onSubmitted == null ? TextInputAction.next : TextInputAction.done,
+      onSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
+      decoration: InputDecoration(
+        labelText: label,
+        errorText: error,
+        errorMaxLines: 4,
+        helperText: helper,
+        helperMaxLines: 3,
+      ),
+    );
+
+    return isSecret
+        ? Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            onFocusChange: (hasFocus) => _SecretFocus(hasFocus: hasFocus).dispatch(context),
+            child: field,
+          )
+        : field;
+  }
 }
 
 /// Pengiriman formulir: satu kali pada satu waktu, dengan pesan per isian dari server.
@@ -126,7 +179,7 @@ mixin FormSubmission<T extends StatefulWidget> on State<T> {
   Widget submitButton(String label, VoidCallback? onPressed) => FilledButton(
     onPressed: isBusy ? null : onPressed,
     child: isBusy
-        ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+        ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 3))
         : Text(label),
   );
 }
@@ -141,7 +194,10 @@ class FormError extends StatelessWidget {
       ? const SizedBox.shrink()
       : Semantics(
           liveRegion: true,
-          child: Text(text!, style: TextStyle(color: context.colors.error)),
+          child: Text(
+            text!,
+            style: TextStyle(color: context.colors.error, fontWeight: FontWeight.w600),
+          ),
         );
 }
 

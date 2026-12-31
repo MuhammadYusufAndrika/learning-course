@@ -55,7 +55,7 @@ export default function TwoFactorChallenge() {
         <>
             <Head title={t('Two-factor authentication')} />
 
-            <div className="space-y-6">
+            <div className="grid gap-6">
                 <Form
                     {...store.form()}
                     className="space-y-4"
@@ -118,7 +118,7 @@ export default function TwoFactorChallenge() {
                                 <span>{t('or you can')} </span>
                                 <button
                                     type="button"
-                                    className="cursor-pointer text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                                    className="rounded font-semibold text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                     onClick={() =>
                                         toggleRecoveryMode(clearErrors)
                                     }

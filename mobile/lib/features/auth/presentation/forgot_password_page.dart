@@ -30,6 +30,8 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> with Fo
   @override
   Widget build(BuildContext context) => FormPage(
     title: context.t('Forgot your password?'),
+    greeting: Greeting.noProblem,
+    hasError: failure != null,
     intro: _isSent
         ? context.t(
             'If this address has an account, a link is on its way. Open it to choose a new password, then log in here.',

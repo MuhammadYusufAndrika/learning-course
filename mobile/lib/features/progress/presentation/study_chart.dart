@@ -37,7 +37,7 @@ class _StudyChartState extends State<StudyChart> {
     // Ruang di atas batang tertinggi, supaya garis target tidak menempel di tepi.
     final top = longest * 1.1;
     final studied = days.where((day) => day.seconds > 0).toList();
-    final edge = context.texts.bodySmall?.copyWith(color: context.words.muted);
+    final edge = context.texts.bodySmall?.copyWith(color: context.muted);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -48,7 +48,7 @@ class _StudyChartState extends State<StudyChart> {
           crossAxisAlignment: WrapCrossAlignment.end,
           spacing: 16,
           children: [
-            Text(context.duration(days[index].seconds), style: context.texts.titleLarge),
+            Text(context.duration(days[index].seconds), style: context.texts.headlineMedium),
             Muted(context.day(days[index].date)),
           ],
         ),
@@ -66,8 +66,9 @@ class _StudyChartState extends State<StudyChart> {
                     goal: widget.goalSeconds / top,
                     selected: index,
                     bar: context.colors.primary,
-                    line: context.words.muted,
+                    line: context.muted,
                     base: context.colors.outlineVariant,
+                    highlight: context.tone(Tone.sun).soft,
                   ),
                 ),
               ),
@@ -120,6 +121,7 @@ class _BarsPainter extends CustomPainter {
     required this.bar,
     required this.line,
     required this.base,
+    required this.highlight,
   });
 
   /// Tinggi tiap batang, dari 0 sampai 1.
@@ -129,6 +131,7 @@ class _BarsPainter extends CustomPainter {
   final Color bar;
   final Color line;
   final Color base;
+  final Color highlight;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -137,7 +140,10 @@ class _BarsPainter extends CustomPainter {
     const corner = Radius.circular(4);
 
     // Penanda hari yang dipilih, supaya hari tanpa kegiatan pun terlihat.
-    canvas.drawRect(Rect.fromLTWH(slot * selected, 0, slot, size.height), Paint()..color = base);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTWH(slot * selected, 0, slot, size.height), corner),
+      Paint()..color = highlight,
+    );
     canvas.drawLine(size.bottomLeft(Offset.zero), size.bottomRight(Offset.zero), Paint()..color = base);
 
     for (final (i, value) in values.indexed) {
