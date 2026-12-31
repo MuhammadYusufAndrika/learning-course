@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useFormatDay, useMoney, useT } from '@/lib/i18n';
 import { toneAt } from '@/lib/tones';
 import { cn } from '@/lib/utils';
-import { register } from '@/routes';
+import { classes, register } from '@/routes';
 import { checkout, index as billing } from '@/routes/billing';
 import type { Plan, PurchaseKind, SubscriptionOverview } from '@/types';
 
@@ -69,6 +69,15 @@ export default function Pricing({ plans, subscription, options }: Props) {
                 )}
                 mood="idle"
             >
+                <p className="mt-3 max-w-prose text-lg">
+                    {t('These plans are for learning on your own in the app.')}{' '}
+                    <Link
+                        href={classes()}
+                        className="font-semibold underline underline-offset-4"
+                    >
+                        {t('See classes with a BPI tutor')}
+                    </Link>
+                </p>
                 {subscription?.is_paid && (
                     <p className="mt-4 w-fit rounded-xl bg-white px-4 py-2.5">
                         {t('You have the :plan plan until :date.', {

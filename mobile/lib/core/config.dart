@@ -9,5 +9,5 @@ abstract final class Config {
     defaultValue: kDebugMode ? 'http://10.0.2.2:8000' : '',
   );
 
-  static const String appName = 'German Course';
+  static const String appName = 'E-Learning BPI';
 }

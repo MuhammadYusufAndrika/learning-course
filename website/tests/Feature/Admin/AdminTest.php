@@ -55,11 +55,31 @@ class AdminTest extends TestCase
         $this->get('/admin')->assertRedirect('/login');
     }
 
-    public function test_admins_must_enable_two_factor(): void
+    public function test_two_factor_is_optional_for_admins(): void
     {
+        config(['identity.admin_requires_two_factor' => false]);
+
+        $this->actingAs(User::factory()->withRole(RoleCode::SuperAdmin)->create())->get('/admin')->assertOk();
+        $this->get('/settings/admin')->assertRedirect('/admin');
+    }
+
+    public function test_admins_must_enable_two_factor_when_it_is_required(): void
+    {
+        config(['identity.admin_requires_two_factor' => true]);
         $user = User::factory()->withRole(RoleCode::SuperAdmin)->create();
 
-        $this->actingAs($user)->get('/admin')->assertRedirect('/settings/security');
+        $this->actingAs($user)->get('/admin')->assertRedirect('/settings/admin');
+        $this->get('/settings/admin')->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page->component('settings/admin-access'));
+    }
+
+    public function test_the_two_factor_explanation_is_only_for_admins_who_need_it(): void
+    {
+        config(['identity.admin_requires_two_factor' => true]);
+
+        $this->actingAs($this->admin())->get('/settings/admin')->assertRedirect('/admin');
+        $this->get('/admin')->assertOk();
+        $this->actingAs(User::factory()->withRole(RoleCode::Student)->create())->get('/settings/admin')->assertForbidden();
     }
 
     public function test_changes_require_a_confirmed_password(): void

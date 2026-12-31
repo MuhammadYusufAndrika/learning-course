@@ -7,3 +7,4 @@ export type * from './learning';
 export type * from './conversation';
 export type * from './ai-admin';
 export type * from './billing';
+export type * from './institute';

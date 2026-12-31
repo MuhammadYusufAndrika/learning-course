@@ -54,7 +54,12 @@ class AccountTest extends TestCase
 
     public function test_the_app_knows_whether_consent_is_needed(): void
     {
-        $this->getJson('/api/v1/app-config')->assertExactJson(['data' => ['requires_consent' => false, 'terms_url' => null, 'privacy_url' => null]]);
+        $this->getJson('/api/v1/app-config')->assertExactJson(['data' => [
+            'requires_consent' => false,
+            'terms_url' => null,
+            'privacy_url' => null,
+            'institute' => ['website' => config('institute.contact.website'), 'phone' => config('institute.contact.phone')],
+        ]]);
         config(['identity.terms_version' => '1', 'identity.terms_url' => 'https://example.test/terms']);
         $this->getJson('/api/v1/app-config')->assertJson(['data' => ['requires_consent' => true, 'terms_url' => 'https://example.test/terms']]);
     }

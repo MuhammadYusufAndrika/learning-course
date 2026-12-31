@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import ConsentForm from '@/components/conversation/consent-form';
 import QuotaNote from '@/components/conversation/quota-note';
@@ -8,8 +8,9 @@ import PageBand from '@/components/page-band';
 import { Button } from '@/components/ui/button';
 import { useDuration, useT } from '@/lib/i18n';
 import { conversationModes } from '@/lib/labels';
-import { levelTone, tutorTone } from '@/lib/tones';
+import { levelTone, optionClass, tutorTone } from '@/lib/tones';
 import { cn } from '@/lib/utils';
+import { settings as aiSettings } from '@/routes/admin/ai';
 import { history, show, store } from '@/routes/learn/conversation';
 import type {
     AiQuota,
@@ -30,9 +31,6 @@ type Props = {
     recent: ConversationSummary[];
 };
 
-const optionClass =
-    'press cursor-pointer rounded-2xl border-2 bg-card hover:border-tone hover:[--edge:var(--tone)] has-checked:border-foreground has-checked:bg-tone has-checked:text-ink has-checked:[--edge:var(--foreground)] has-focus-visible:ring-3 has-focus-visible:ring-ring';
-
 export default function ConversationIndex({
     tutors,
     scenarios,
@@ -45,7 +43,28 @@ export default function ConversationIndex({
     const t = useT();
     const running = quota.running_session_id;
     const duration = useDuration();
+    const canManageAi = usePage().props.auth.permissions.includes('ai.manage');
     const [isEditingConsent, setIsEditingConsent] = useState(false);
+
+    const closed =
+        quota.availability === 'open'
+            ? null
+            : quota.availability === 'paused'
+              ? t(
+                    'AI conversations are paused for now. Please try again later.',
+                )
+              : t('AI conversations are not set up yet.');
+
+    // Alasan tombol tidak bisa ditekan, ditulis tepat di sampingnya.
+    const blocker =
+        closed ??
+        (running !== null
+            ? t('Finish your open conversation first.')
+            : quota.needs_verification
+              ? t('Confirm your email address to get your free AI minutes.')
+              : quota.available_seconds < quota.min_session_seconds
+                ? t('Your AI minutes are not enough to start a conversation.')
+                : null);
 
     return (
         <div className="grid gap-10">
@@ -76,15 +95,16 @@ export default function ConversationIndex({
                     </Button>
                 </Notice>
             )}
-            {quota.availability !== 'open' && (
+            {closed !== null && (
                 <Notice>
-                    <p>
-                        {quota.availability === 'paused'
-                            ? t(
-                                  'AI conversations are paused for now. Please try again later.',
-                              )
-                            : t('AI conversations are not set up yet.')}
-                    </p>
+                    <p>{closed}</p>
+                    {canManageAi && (
+                        <Button variant="outline" size="sm" asChild>
+                            <Link href={aiSettings()}>
+                                {t('Open AI settings')}
+                            </Link>
+                        </Button>
+                    )}
                 </Notice>
             )}
 
@@ -103,21 +123,7 @@ export default function ConversationIndex({
                     scenarios={scenarios}
                     levels={levels}
                     currentLevel={currentLevel}
-                    canStart={
-                        running === null &&
-                        quota.availability === 'open' &&
-                        quota.available_seconds >= quota.min_session_seconds
-                    }
-                    hint={
-                        !quota.needs_verification &&
-                        quota.available_seconds < quota.min_session_seconds
-                            ? t(
-                                  'Your AI minutes are not enough to start a conversation.',
-                              )
-                            : t(
-                                  'Time counts per second while you are connected. A failed connection is not counted.',
-                              )
-                    }
+                    blocker={blocker}
                 />
             )}
 
@@ -171,11 +177,9 @@ function Choices({
     scenarios,
     levels,
     currentLevel,
-    canStart,
-    hint,
+    blocker,
 }: Pick<Props, 'tutors' | 'scenarios' | 'levels' | 'currentLevel'> & {
-    canStart: boolean;
-    hint: string;
+    blocker: string | null;
 }) {
     const t = useT();
     const [level, setLevel] = useState(currentLevel ?? levels[0]);
@@ -192,6 +196,13 @@ function Choices({
         (scenario) => scenario.mode === mode && scenario.levels.includes(level),
     );
     const scenario = fitting.find(({ id }) => id === scenarioId);
+    const reason =
+        blocker ??
+        (mode === 'free' || scenario !== undefined
+            ? null
+            : mode === 'guided'
+              ? t('Choose a topic first.')
+              : t('Choose a scene first.'));
 
     const start = () =>
         router.post(
@@ -351,22 +362,24 @@ function Choices({
                 <Button
                     type="submit"
                     size="lg"
-                    disabled={
-                        !canStart ||
-                        processing ||
-                        (mode !== 'free' && scenario === undefined)
-                    }
+                    disabled={reason !== null || processing}
+                    aria-describedby="start-note"
                 >
                     {t('Continue')}
                 </Button>
-                <p className="max-w-sm text-muted-foreground">
-                    {canStart && mode === 'guided' && scenario === undefined
-                        ? t('Choose a topic first.')
-                        : canStart &&
-                            mode === 'roleplay' &&
-                            scenario === undefined
-                          ? t('Choose a scene first.')
-                          : hint}
+                <p
+                    id="start-note"
+                    className={cn(
+                        'max-w-sm',
+                        reason === null
+                            ? 'text-muted-foreground'
+                            : 'font-semibold',
+                    )}
+                >
+                    {reason ??
+                        t(
+                            'Time counts per second while you are connected. A failed connection is not counted.',
+                        )}
                 </p>
             </div>
         </form>

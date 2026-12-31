@@ -6,6 +6,7 @@ import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../core/config.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/institute_logo.dart';
 import '../../../core/widgets/mascot.dart';
 import '../../auth/application/auth_state.dart';
 
@@ -35,6 +36,7 @@ class SplashPage extends ConsumerWidget {
                 children: [
                   const Mascot(size: 144),
                   Text(Config.appName, style: context.texts.headlineLarge?.copyWith(color: ink)),
+                  const InstituteLogo(),
                 ],
               ),
       ),

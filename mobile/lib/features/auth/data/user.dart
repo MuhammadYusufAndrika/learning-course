@@ -32,17 +32,35 @@ class User {
   final int dailyGoalMinutes;
 }
 
+/// Kontak lembaga kursus pemilik aplikasi, dari server supaya bisa berubah tanpa rilis baru.
+class Institute {
+  const Institute({required this.website, required this.phone});
+
+  factory Institute.fromJson(Json json) =>
+      Institute(website: json['website'] as String, phone: json['phone'] as String);
+
+  final String website;
+  final String phone;
+
+  Uri get classes => Uri.parse('$website/services');
+
+  Uri whatsapp(String message) =>
+      Uri.parse('https://wa.me/${phone.replaceAll(RegExp(r'\D'), '')}?text=${Uri.encodeComponent(message)}');
+}
+
 /// Syarat pendaftaran yang ditentukan server.
 class Policies {
-  const Policies({required this.requiresConsent, this.termsUrl, this.privacyUrl});
+  const Policies({required this.requiresConsent, this.termsUrl, this.privacyUrl, this.institute});
 
   factory Policies.fromJson(Json json) => Policies(
     requiresConsent: json['requires_consent'] as bool,
     termsUrl: json['terms_url'] as String?,
     privacyUrl: json['privacy_url'] as String?,
+    institute: json['institute'] == null ? null : Institute.fromJson(Json.from(json['institute'] as Map)),
   );
 
   final bool requiresConsent;
   final String? termsUrl;
   final String? privacyUrl;
+  final Institute? institute;
 }

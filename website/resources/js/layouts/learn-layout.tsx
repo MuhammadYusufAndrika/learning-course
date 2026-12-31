@@ -108,7 +108,7 @@ export default function LearnLayout({
                     href={dashboard()}
                     className="flex items-center gap-2 rounded-lg font-display text-xl font-extrabold tracking-tight focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
-                    <AppLogoIcon className="size-8 fill-primary" />
+                    <AppLogoIcon className="size-8" />
                     <span className="whitespace-nowrap max-sm:sr-only lg:max-xl:sr-only">
                         {name}
                     </span>

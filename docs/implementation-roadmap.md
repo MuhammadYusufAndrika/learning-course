@@ -26,14 +26,14 @@ Yang tersisa hanya D-04 (harga dan kuota) dan D-07 (retensi transcript). Keduany
 2. Struktur `app/Modules` dan aturan ketergantungannya.
 3. Migration Identity dan System, seed role dan permission.
 4. API auth mobile dengan refresh token.
-5. RBAC, audit log, dan 2FA wajib untuk admin.
+5. RBAC, audit log, dan 2FA untuk admin (opsional; wajib jika `ADMIN_REQUIRE_2FA=true`).
 6. Kerangka admin: ringkasan, pengguna, role.
 7. Dokumen OpenAPI otomatis dan format error.
 8. Bahasa Indonesia dan Inggris, serta identitas visual.
 
 **Selesai jika** kriteria PRD 21.1 lolos.
 
-Belum termasuk: endpoint API untuk profil, penghapusan akun, dan bantuan (di web, profil dan hapus akun sudah ada); nama produk dan logo final; teks Terms dan Privacy Policy. Persetujuan saat daftar muncul setelah `terms_version` atau `privacy_version` diisi di `config/identity.php`.
+Belum termasuk: endpoint API untuk profil, penghapusan akun, dan bantuan (di web, profil dan hapus akun sudah ada); teks Terms dan Privacy Policy. Persetujuan saat daftar muncul setelah `terms_version` atau `privacy_version` diisi di `config/identity.php`.
 
 ## Fase 2: Learning Management System
 
@@ -150,7 +150,7 @@ Uji keamanan dan beban, UAT, image produksi dan Nginx, backup beserta latihan pe
 |---|---|
 | Docker Desktop menyala | Awal Fase 1 |
 | Repository GitHub, jika CI dipakai | Fase 1 |
-| Nama produk, logo, domain | Fase 1 |
+| Berkas logo BPI asli (SVG atau AI) dan domain untuk situs belajar ini | Sebelum peluncuran |
 | Pengajar bahasa Jerman untuk meninjau course A1 dan Placement Test | Sebelum course terbit di produksi |
 | Rekaman audio A1, jika suara perangkat tidak cukup | Sebelum peluncuran |
 | API key OpenAI, Gemini, atau Claude dengan batas belanja ([mana yang dibutuhkan](ai-integration.md#2-penyedia)) | Sekarang, untuk mencoba suara asli |

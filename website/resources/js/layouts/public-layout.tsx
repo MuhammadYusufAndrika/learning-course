@@ -1,13 +1,15 @@
 import { Link, usePage } from '@inertiajs/react';
-import AppLogoIcon from '@/components/app-logo-icon';
-import LanguageToggle from '@/components/language-toggle';
+import InstituteLogo from '@/components/institute-logo';
+import PublicFooter from '@/components/public-footer';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/lib/i18n';
 import type { Tone } from '@/lib/tones';
 import { cn } from '@/lib/utils';
 import {
     about,
+    classes,
     dashboard,
+    germany,
     home,
     levels,
     login,
@@ -21,6 +23,18 @@ const items: { title: string; href: string; tone: Tone; pages: string[] }[] = [
         href: levels.url(),
         tone: 'tone-sky',
         pages: ['levels', 'course'],
+    },
+    {
+        title: 'Classes',
+        href: classes.url(),
+        tone: 'tone-coral',
+        pages: ['classes'],
+    },
+    {
+        title: 'To Germany',
+        href: germany.url(),
+        tone: 'tone-peach',
+        pages: ['germany'],
     },
     {
         title: 'Plans',
@@ -43,7 +57,7 @@ export default function PublicLayout({
 }) {
     const t = useT();
     const { component, props } = usePage();
-    const { auth, name } = props;
+    const { auth } = props;
     const active = items.find((item) => item.pages.includes(component));
 
     return (
@@ -59,17 +73,16 @@ export default function PublicLayout({
             >
                 {t('Skip to content')}
             </a>
-            <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-8 px-4 sm:h-16 sm:px-6">
+            <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 px-4 sm:px-6 md:h-16">
                 <Link
                     href={home()}
-                    className="flex h-16 items-center gap-2 rounded-lg font-display text-xl font-extrabold tracking-tight focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="flex h-16 items-center rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
-                    <AppLogoIcon className="size-8 fill-primary" />
-                    {name}
+                    <InstituteLogo />
                 </Link>
                 <nav
                     aria-label={t('Main menu')}
-                    className="flex gap-1 self-end max-sm:order-3 max-sm:-mx-1 max-sm:w-full"
+                    className="flex [scrollbar-width:none] gap-1 self-end max-md:order-3 max-md:-mx-4 max-md:w-screen max-md:overflow-x-auto max-md:px-2"
                 >
                     {items.map((item) => (
                         <Link
@@ -78,7 +91,7 @@ export default function PublicLayout({
                             aria-current={item === active ? 'page' : undefined}
                             className={cn(
                                 item.tone,
-                                'flex h-11 items-center rounded-t-xl px-3.5 font-display font-semibold transition-colors hover:bg-tone-soft focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset aria-[current]:bg-tone aria-[current]:text-ink',
+                                'flex h-11 shrink-0 items-center rounded-t-xl px-3.5 font-display font-semibold whitespace-nowrap transition-colors hover:bg-tone-soft focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset aria-[current]:bg-tone aria-[current]:text-ink max-sm:px-2',
                             )}
                         >
                             {t(item.title)}
@@ -111,12 +124,7 @@ export default function PublicLayout({
             >
                 {children}
             </main>
-            <footer className="border-t-2">
-                <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 text-muted-foreground sm:px-6">
-                    {name}
-                    <LanguageToggle />
-                </div>
-            </footer>
+            <PublicFooter />
         </div>
     );
 }

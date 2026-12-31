@@ -77,14 +77,7 @@ class _TutorPageState extends ConsumerState<TutorPage> {
                 ],
               ),
             ),
-          if (desk.quota.availability != 'open')
-            Panel(
-              child: Text(
-                desk.quota.availability == 'paused'
-                    ? context.t('AI conversations are paused for now. Please try again later.')
-                    : context.t('AI conversations are not set up yet.'),
-              ),
-            ),
+          if (desk.quota.availability != 'open') Panel(child: Text(context.t(desk.blocker!))),
           if (needsConsent)
             ConsentForm(consent: desk.consent, onSaved: () => setState(() => _isEditingConsent = false))
           else if (desk.tutors.isEmpty)
@@ -150,7 +143,13 @@ class _ChoicesState extends ConsumerState<_Choices> {
         .where((item) => item.mode == _mode && item.levels.contains(level))
         .toList();
     final scenario = fitting.where((item) => item.id == _scenarioId).firstOrNull;
-    final needsScenario = _mode != 'free' && scenario == null;
+    final reason =
+        desk.blocker ??
+        (_mode == 'free' || scenario != null
+            ? null
+            : _mode == 'guided'
+            ? 'Choose a topic first.'
+            : 'Choose a scene first.');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -233,7 +232,7 @@ class _ChoicesState extends ConsumerState<_Choices> {
           children: [
             ActionButton(
               label: context.t('Continue'),
-              onPressed: !desk.canStart || needsScenario
+              onPressed: reason != null
                   ? null
                   : () async {
                       final conversation = await ref
@@ -245,16 +244,16 @@ class _ChoicesState extends ConsumerState<_Choices> {
                       }
                     },
             ),
-            Muted(
-              context.t(
-                !desk.quota.needsVerification && !desk.hasEnoughTime
-                    ? 'Your AI minutes are not enough to start a conversation.'
-                    : desk.canStart && needsScenario
-                    ? (_mode == 'guided' ? 'Choose a topic first.' : 'Choose a scene first.')
-                    : 'Time counts per second while you are connected. A failed connection is not counted.',
+            // Alasan tombol tidak bisa ditekan, ditulis tepat di bawahnya.
+            if (reason != null)
+              Text(context.t(reason), style: context.texts.titleSmall)
+            else
+              Muted(
+                context.t(
+                  'Time counts per second while you are connected. A failed connection is not counted.',
+                ),
+                style: context.texts.bodySmall,
               ),
-              style: context.texts.bodySmall,
-            ),
           ],
         ),
       ],

@@ -25,7 +25,15 @@ class TutorDesk {
 
   bool get hasEnoughTime => quota.availableSeconds >= quota.minSessionSeconds;
 
-  bool get canStart => runningId == null && quota.availability == 'open' && hasEnoughTime;
+  /// Kalimat alasan percakapan baru belum bisa dimulai, atau null jika bisa.
+  String? get blocker => switch (quota.availability) {
+    'open' when runningId != null => 'Finish your open conversation first.',
+    'open' when quota.needsVerification => 'Confirm your email address to get your free AI minutes.',
+    'open' when !hasEnoughTime => 'Your AI minutes are not enough to start a conversation.',
+    'open' => null,
+    'paused' => 'AI conversations are paused for now. Please try again later.',
+    _ => 'AI conversations are not set up yet.',
+  };
 }
 
 final tutorDeskProvider = FutureProvider.autoDispose<TutorDesk>((ref) async {

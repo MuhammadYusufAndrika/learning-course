@@ -46,3 +46,7 @@ export function tutorTone(name: string): Tone {
             ),
     );
 }
+
+/** Label yang membungkus radio dan tampil sebagai kartu pilihan berwarna. */
+export const optionClass =
+    'press cursor-pointer rounded-2xl border-2 bg-card hover:border-tone hover:[--edge:var(--tone)] has-checked:border-foreground has-checked:bg-tone has-checked:text-ink has-checked:[--edge:var(--foreground)] has-focus-visible:ring-3 has-focus-visible:ring-ring';

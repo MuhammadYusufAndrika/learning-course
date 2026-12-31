@@ -2,25 +2,25 @@
 
 namespace App\Modules\Administration\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
+/** Hanya berlaku jika ADMIN_REQUIRE_2FA menyala. Selain itu tiap admin memilih sendiri di Pengaturan > Keamanan. */
 class RequireAdminTwoFactor
 {
     /** @param Closure(Request): Response $next */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user()?->hasEnabledTwoFactorAuthentication()) {
-            return $next($request);
-        }
+        /** @var User $user */
+        $user = $request->user();
 
-        Inertia::flash('toast', [
-            'type' => 'warning',
-            'message' => __('Turn on two-factor authentication to open the admin area.'),
-        ]);
+        return self::allows($user) ? $next($request) : redirect()->route('admin-access');
+    }
 
-        return redirect()->route('security.edit');
+    public static function allows(User $user): bool
+    {
+        return ! config()->boolean('identity.admin_requires_two_factor') || $user->hasEnabledTwoFactorAuthentication();
     }
 }

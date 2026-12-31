@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
+use App\Modules\Identity\Enums\RoleCode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
 use Laravel\Fortify\Features;
@@ -30,6 +31,27 @@ class AuthenticationTest extends TestCase
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_admins_land_in_the_admin_area_unless_they_asked_for_another_page()
+    {
+        $admin = User::factory()->withRole(RoleCode::ContentAdmin)->create();
+        $login = ['email' => $admin->email, 'password' => 'password'];
+
+        $this->post(route('login.store'), $login)->assertRedirect('/admin');
+        $this->post(route('logout'));
+
+        $this->get('/learn/vocabulary')->assertRedirect('/login');
+        $this->post(route('login.store'), $login)->assertRedirect('/learn/vocabulary');
+    }
+
+    public function test_admins_land_in_the_admin_area_after_the_two_factor_code()
+    {
+        $admin = User::factory()->withTwoFactor()->withRole(RoleCode::SuperAdmin)->create();
+
+        $this->post(route('login.store'), ['email' => $admin->email, 'password' => 'password'])->assertRedirect(route('two-factor.login'));
+        $this->post(route('two-factor.login.store'), ['recovery_code' => $admin->recoveryCodes()[0]])->assertRedirect('/admin');
+        $this->assertAuthenticatedAs($admin);
     }
 
     public function test_users_with_two_factor_enabled_are_redirected_to_two_factor_challenge()

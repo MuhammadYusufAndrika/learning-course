@@ -64,7 +64,7 @@ Support melihat status subscription tanpa nilai transaksi. Guest bukan role di d
 
 ## 6. Perlindungan tambahan akun admin
 
-- 2FA wajib untuk semua role admin.
+- 2FA opsional untuk role admin, sesuai keputusan pemilik produk (31 Desember 2026). `ADMIN_REQUIRE_2FA=true` mewajibkannya lagi.
 - Aksi sensitif (refund, harga, role) meminta konfirmasi password ulang.
 - Super Admin tidak dapat mencabut role Super Admin terakhir.
 - Pengaju refund tidak dapat menyetujui refund yang sama.

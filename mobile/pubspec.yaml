@@ -45,6 +45,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/lang/
+    - assets/brand/
     - assets/fonts/LICENSE.txt
   # Huruf yang sama dengan website.
   fonts:

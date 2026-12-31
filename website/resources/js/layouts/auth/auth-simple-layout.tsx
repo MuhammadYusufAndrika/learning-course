@@ -1,6 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import InstituteLogo from '@/components/institute-logo';
 import LanguageToggle from '@/components/language-toggle';
 import Mascot from '@/components/mascot';
 import type { Tone } from '@/lib/tones';
@@ -52,10 +52,9 @@ export default function AuthSimpleLayout({
             <div className="relative flex flex-col overflow-hidden bg-tone px-6 pt-5 text-ink lg:p-10">
                 <Link
                     href={home()}
-                    className="flex items-center gap-2 self-start rounded-lg font-display text-xl font-extrabold tracking-tight focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-none"
+                    className="self-start rounded-xl bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-none"
                 >
-                    <AppLogoIcon className="size-8 fill-ink" />
-                    {props.name}
+                    <InstituteLogo className="dark:p-0" />
                 </Link>
                 <div className="flex items-end justify-between gap-4 lg:my-auto lg:flex-col lg:items-start lg:gap-10">
                     <div className="py-5 lg:order-2 lg:py-0">

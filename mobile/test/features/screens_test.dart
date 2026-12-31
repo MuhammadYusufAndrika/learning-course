@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:german_course/app/router.dart';
+import 'package:german_course/features/auth/data/user.dart';
 import 'package:german_course/features/learning/application/learning_state.dart';
 import 'package:german_course/features/notification/application/push.dart';
 import 'package:german_course/features/progress/presentation/study_chart.dart';
@@ -32,6 +33,28 @@ void main() {
     expect(find.text('Hallo, Sari'), findsOneWidget);
     expect(find.text('Lesson 1'), findsOneWidget);
     expect(app.tokens.token, 'refresh-1');
+  });
+
+  testWidgets('halaman masuk memperkenalkan BPI hanya jika server mengirim kontaknya', (tester) async {
+    final app = await TestApp.create(signedIn: false);
+    app.server.routes['GET app-config'] = (_) => ok({
+      'requires_consent': false,
+      'terms_url': null,
+      'privacy_url': null,
+      'institute': {'website': 'https://bpi.test', 'phone': '+62 812 0000 0000'},
+    });
+    await app.open(tester);
+
+    expect(find.bySemanticsLabel('Blickpunkt Institute (BPI)'), findsOneWidget);
+    expect(find.text('Lihat kelas BPI'), findsOneWidget);
+    expect(find.text('Tanya lewat WhatsApp'), findsOneWidget);
+  });
+
+  test('tautan WhatsApp memakai angka saja dan membawa pesannya', () {
+    const institute = Institute(website: 'https://bpi.test', phone: '+62 812 0000 0000');
+
+    expect(institute.whatsapp('Halo BPI, ').toString(), 'https://wa.me/6281200000000?text=Halo%20BPI%2C%20');
+    expect(institute.classes.toString(), 'https://bpi.test/services');
   });
 
   testWidgets('akun baru menjawab pertanyaan pembuka dulu', (tester) async {
@@ -95,6 +118,42 @@ void main() {
       expect(find.textContaining(text), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Pilih paket ini'), findsNothing);
       expect(find.textContaining('per bulan'), findsNothing);
+    });
+  }
+
+  for (final (name, changes, reason) in [
+    ('AI belum disiapkan', {'availability': 'not_configured'}, 'Percakapan AI belum disiapkan.'),
+    ('masih ada percakapan', {'running_session_id': 's1'}, 'Selesaikan dulu percakapan yang masih terbuka.'),
+    ('menitnya habis', {'available_seconds': 0}, 'Menit AI Anda tidak cukup untuk memulai percakapan.'),
+  ]) {
+    testWidgets('tombol lanjut di halaman tutor menjelaskan kenapa mati saat $name', (tester) async {
+      final app = await TestApp.create(
+        routes: {
+          ...pageRoutes(),
+          'GET ai/quota': (_) => ok({
+            'available_seconds': 300,
+            'min_session_seconds': 60,
+            'max_session_seconds': 900,
+            'is_low': false,
+            'needs_verification': false,
+            'running_session_id': null,
+            ...changes,
+          }),
+        },
+      );
+      await app.open(tester);
+      await app.tap(tester, find.text('Tutor AI'));
+
+      final button = find.widgetWithText(FilledButton, 'Lanjutkan', skipOffstage: false);
+      await tester.ensureVisible(button);
+      await tester.pump();
+      expect(tester.widget<FilledButton>(button).onPressed, isNull);
+
+      final note = find.descendant(
+        of: find.ancestor(of: button, matching: find.byType(Column)).first,
+        matching: find.text(reason),
+      );
+      expect(note, findsOneWidget);
     });
   }
 

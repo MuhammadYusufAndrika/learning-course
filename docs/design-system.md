@@ -52,6 +52,8 @@ Animasi berhenti jika perangkat diatur untuk mengurangi gerakan.
 - Halaman kosong menjelaskan cara mengisinya.
 - Kunci terjemahan ditulis dalam bahasa Inggris. Tes mobile menolak teks tanpa terjemahan.
 
-## 5. Yang masih sementara
+## 5. Logo
 
-Nama, logo, dan ikon aplikasi masih sementara. Ikon di Android, iOS, dan web memakai gambar yang sama, jadi gantilah ketiganya sekaligus.
+Logo lengkap BPI (`website/public/brand/bpi-logo.svg` dan `mobile/assets/brand/bpi-logo.png`) dipakai di halaman yang dilihat sebelum login. Di atas bidang berwarna, logo diberi alas putih. Tempat sempit dan ikon aplikasi memakai tiga segitiganya saja. Maskot balon biru tetap menjadi tokoh pelajaran, bukan logo.
+
+Berkas logo dibuat ulang dari tangkapan layar karena berkas aslinya belum ada. Setelah berkas asli tersedia, ganti di web, Android, dan iOS sekaligus.

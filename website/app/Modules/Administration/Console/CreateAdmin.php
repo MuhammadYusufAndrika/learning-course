@@ -51,7 +51,7 @@ class CreateAdmin extends Command
             $audit->record('user.super_admin_created', $user, after: ['email' => $user->email]);
         });
 
-        $this->info('Super Admin created. Sign in and turn on two-factor authentication to open /admin.');
+        $this->info('Super Admin created. Sign in to open /admin.');
 
         return self::SUCCESS;
     }

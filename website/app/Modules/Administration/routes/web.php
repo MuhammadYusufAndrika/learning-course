@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Administration\Http\Controllers\AdjustQuotaController;
+use App\Modules\Administration\Http\Controllers\AdminAccessController;
 use App\Modules\Administration\Http\Controllers\AiPromptController;
 use App\Modules\Administration\Http\Controllers\AiSettingsController;
 use App\Modules\Administration\Http\Controllers\AiUsageController;
@@ -19,6 +20,10 @@ use App\Modules\Administration\Http\Controllers\TransactionController;
 use App\Modules\Administration\Http\Controllers\UserController;
 use App\Modules\Administration\Http\Middleware\RequireAdminTwoFactor;
 use Illuminate\Support\Facades\Route;
+
+// Penjelasan untuk admin tanpa autentikasi dua langkah, selama ADMIN_REQUIRE_2FA menyala.
+Route::get('settings/admin', AdminAccessController::class)
+    ->middleware(['auth', 'verified', 'can:admin.access'])->name('admin-access');
 
 Route::prefix('admin')->name('admin.')
     ->middleware(['auth', 'verified', 'can:admin.access', RequireAdminTwoFactor::class])

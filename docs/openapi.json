@@ -1,7 +1,7 @@
 {
     "openapi": "3.1.2",
     "info": {
-        "title": "German Course",
+        "title": "E-Learning BPI",
         "version": "1.0.0",
         "description": "REST API untuk aplikasi mobile. Aturan umum ada di docs/api-specification.md."
     },
@@ -49,12 +49,29 @@
                                                         "string",
                                                         "null"
                                                     ]
+                                                },
+                                                "institute": {
+                                                    "type": "object",
+                                                    "description": "Kontak lembaga kursus pemilik aplikasi.",
+                                                    "properties": {
+                                                        "website": {
+                                                            "type": "string"
+                                                        },
+                                                        "phone": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "website",
+                                                        "phone"
+                                                    ]
                                                 }
                                             },
                                             "required": [
                                                 "requires_consent",
                                                 "terms_url",
-                                                "privacy_url"
+                                                "privacy_url",
+                                                "institute"
                                             ]
                                         }
                                     },

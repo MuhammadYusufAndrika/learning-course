@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/l10n.dart';
+import '../../../core/config.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/institute_logo.dart';
 import '../application/auth_state.dart';
+import '../data/user.dart';
 import 'form_page.dart';
+import 'register_page.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -36,6 +41,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FormSubmission {
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
+    final institute = ref.watch(policiesProvider).value?.institute;
 
     return FormPage(
       title: context.t('Log in to your account'),
@@ -69,9 +75,46 @@ class _LoginPageState extends ConsumerState<LoginPage> with FormSubmission {
           onPressed: () => context.push('/register'),
           child: Text(context.t('Create a new account')),
         ),
+        if (institute != null) _InstitutePanel(institute),
       ],
     );
   }
+}
+
+/// Siapa pemilik aplikasi ini, dan cara ikut kelas bersama tutornya.
+class _InstitutePanel extends StatelessWidget {
+  const _InstitutePanel(this.institute);
+
+  final Institute institute;
+
+  void _open(Uri uri) => launchUrl(uri, mode: LaunchMode.externalApplication);
+
+  @override
+  Widget build(BuildContext context) => Panel(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        const InstituteLogo(height: 34),
+        Text(
+          context.t(
+            ':name is the learning app of Blickpunkt Institute, a German language school in Makassar. Want a teacher? BPI has online and in-person classes.',
+            {'name': Config.appName},
+          ),
+        ),
+        Wrap(
+          spacing: 8,
+          children: [
+            TextButton(onPressed: () => _open(institute.classes), child: Text(context.t('See BPI classes'))),
+            TextButton(
+              onPressed: () => _open(institute.whatsapp(context.t('Hello BPI, '))),
+              child: Text(context.t('Ask on WhatsApp')),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
 }
 
 /// Langkah kedua untuk akun dengan 2FA.

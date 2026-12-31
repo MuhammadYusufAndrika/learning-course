@@ -16,7 +16,11 @@ class PublicController extends Controller
 {
     public function home(): Response
     {
-        return Inertia::render('welcome', ['levels' => $this->levels()]);
+        return Inertia::render('welcome', [
+            'levels' => $this->levels(),
+            // Kelas grup A1, level termurah di BPI.
+            'lowestPrice' => config()->integer('institute.classes.0.offers.0.price'),
+        ]);
     }
 
     public function levelsPage(): Response

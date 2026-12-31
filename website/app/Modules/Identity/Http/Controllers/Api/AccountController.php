@@ -31,6 +31,11 @@ class AccountController extends Controller
             'terms_url' => config('identity.terms_url'),
             /** @var string|null */
             'privacy_url' => config('identity.privacy_url'),
+            /** Kontak lembaga kursus pemilik aplikasi. */
+            'institute' => [
+                'website' => config()->string('institute.contact.website'),
+                'phone' => config()->string('institute.contact.phone'),
+            ],
         ]]);
     }
 

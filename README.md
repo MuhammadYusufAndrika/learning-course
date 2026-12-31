@@ -1,6 +1,8 @@
-# German Learning & AI Speaking Platform
+# E-Learning BPI
 
-Platform belajar bahasa Jerman A1-C2 dengan AI Tutor suara.
+Platform belajar bahasa Jerman A1-C2 dengan AI Tutor suara, milik [Blickpunkt Institute (BPI)](https://bpi-kurs.com), lembaga kursus bahasa Jerman di Makassar.
+
+Kontak BPI, harga kelas, dan angka program kerja di Jerman yang tampil sebelum login ada di [website/config/institute.php](website/config/institute.php). Isinya tidak tersambung otomatis ke bpi-kurs.com, jadi ubah di sana juga saat harga berubah.
 
 | Folder | Isi |
 |---|---|
@@ -97,7 +99,7 @@ Kata sandi semua akun sama, tertulis di `PASSWORD` dalam [DemoUsersSeeder.php](w
 
 ### Admin dan API
 
-Area admin (`/admin`) terbuka setelah admin mengaktifkan autentikasi dua langkah di Pengaturan > Keamanan. Dokumen API ada di `/docs/api`, dan salinannya di [docs/openapi.json](docs/openapi.json).
+Admin langsung masuk ke area admin (`/admin`) setelah login. Autentikasi dua langkah opsional, diatur di Pengaturan > Keamanan. Isi `ADMIN_REQUIRE_2FA=true` di `website/.env` untuk mewajibkannya bagi semua admin; ini disarankan sebelum situs dibuka untuk umum. Dokumen API ada di `/docs/api`, dan salinannya di [docs/openapi.json](docs/openapi.json).
 
 Jika Docker Desktop gagal menyala dengan pesan tentang `dockerInference`, jalankan Docker Desktop dari menu Start.
 

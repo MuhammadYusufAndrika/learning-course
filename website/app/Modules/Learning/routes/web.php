@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('levels', [PublicController::class, 'levelsPage'])->name('levels');
 Route::get('courses/{course}', [PublicController::class, 'course'])->name('courses.show');
-Route::inertia('about', 'about')->name('about');
 
 // Email yang belum terverifikasi tetap boleh belajar; lihat docs/authentication-and-authorization.md bagian 3.
 Route::middleware('auth')->get('dashboard', DashboardController::class)->name('dashboard');

@@ -1,18 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Logo yang sama dengan website/public/favicon.svg, di dalam batas aman ikon adaptif. -->
+<!-- Tiga segitiga logo BPI, sama dengan website/public/favicon.svg, di dalam batas aman ikon adaptif. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <group
-        android:scaleX="1.35"
-        android:scaleY="1.35"
-        android:translateX="27"
-        android:translateY="26.4">
+        android:scaleX="0.76"
+        android:scaleY="0.76"
+        android:translateX="-11.36"
+        android:translateY="27.02">
         <path
-            android:fillColor="#FF2F4DF0"
-            android:fillType="evenOdd"
-            android:pathData="M10,4h20a8,8 0,0 1,8 8v12a8,8 0,0 1,-8 8H18l-8.4,5.6A1,1 0,0 1,8 36.8V31.7A8,8 0,0 1,2 24V12a8,8 0,0 1,8 -8ZM14,12.5a3,3 0,1 0,0 6a3,3 0,0 0,0 -6ZM26,12.5a3,3 0,1 0,0 6a3,3 0,0 0,0 -6Z" />
+            android:fillColor="#FFF2C13F"
+            android:strokeColor="#FFF2C13F"
+            android:strokeWidth="3"
+            android:strokeLineJoin="round"
+            android:pathData="M72.8,23.5L55.3,42.0L80.3,48.6Z" />
+        <path
+            android:fillColor="#FF0B0B0B"
+            android:strokeColor="#FF0B0B0B"
+            android:strokeWidth="3"
+            android:strokeLineJoin="round"
+            android:pathData="M86.3,6.5L86.3,33L108.6,19.4Z" />
+        <path
+            android:fillColor="#FFE53021"
+            android:strokeColor="#FFE53021"
+            android:strokeWidth="3"
+            android:strokeLineJoin="round"
+            android:pathData="M97.5,36.2L90.6,62.9L116.0,54.9Z" />
     </group>
 </vector>

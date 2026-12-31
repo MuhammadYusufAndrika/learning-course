@@ -11,6 +11,9 @@ return [
     'two_factor_challenge_minutes' => 5,
     'two_factor_max_attempts' => 5,
 
+    // Jika menyala, area admin tertutup bagi admin yang belum mengaktifkan autentikasi dua langkah.
+    'admin_requires_two_factor' => (bool) env('ADMIN_REQUIRE_2FA', false),
+
     'account_purge_days' => 14,
 
     // Selama kosong, persetujuan tidak diminta karena dokumennya belum terbit.

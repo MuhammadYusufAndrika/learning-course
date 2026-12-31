@@ -42,6 +42,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'institute' => config('institute.contact'),
             'auth' => [
                 'user' => $user === null ? null : [
                     'id' => $user->public_id,

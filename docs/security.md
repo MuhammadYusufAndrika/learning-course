@@ -14,7 +14,7 @@ Status: **menunggu tinjauan**.
 | Pencurian token mobile | Token pendek, refresh berganti, deteksi pemakaian ulang, disimpan terenkripsi dan tidak ikut dicadangkan |
 | Pembelian palsu atau milik akun lain di Google Play | Purchase token diperiksa ke Google; terikat pada satu akun |
 | Membuka data pengguna lain | Policy kepemilikan, ULID, jawaban 404 |
-| Admin menyalahgunakan akses | Permission minimum, 2FA, audit log. Finance hanya bisa mengajukan refund; Super Admin yang memutuskan, dengan konfirmasi password. Super Admin bisa mengajukan sekaligus menyetujui, dan keduanya tercatat |
+| Admin menyalahgunakan akses | Permission minimum, 2FA (opsional, wajib jika `ADMIN_REQUIRE_2FA=true`), audit log. Finance hanya bisa mengajukan refund; Super Admin yang memutuskan, dengan konfirmasi password. Super Admin bisa mengajukan sekaligus menyetujui, dan keduanya tercatat |
 | Prompt injection lewat ucapan | Instruksi disusun server; tutor tidak punya tool atau akses data; klien tidak bisa mengubah instruksi setelah tersambung |
 | Melapor "gagal tersambung" demi percakapan gratis | Hanya 40 detik pertama, sebelum tutor berbicara, maksimal lima kali sehari |
 | File unggahan berbahaya | Cek MIME asli, batas ukuran, domain penyimpanan terpisah |
