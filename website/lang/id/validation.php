@@ -1,0 +1,55 @@
+<?php
+
+// Aturan yang tidak ada di sini memakai pesan bahasa Inggris bawaan Laravel.
+return [
+    'accepted' => ':Attribute harus disetujui.',
+    'array' => ':Attribute harus berupa daftar.',
+    'boolean' => ':Attribute harus ya atau tidak.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'current_password' => 'Kata sandi salah.',
+    'date' => ':Attribute harus berupa tanggal.',
+    'distinct' => ':Attribute berisi nilai ganda.',
+    'email' => ':Attribute harus berupa alamat email yang valid.',
+    'exists' => ':Attribute yang dipilih tidak valid.',
+    'in' => ':Attribute yang dipilih tidak valid.',
+    'integer' => ':Attribute harus berupa bilangan bulat.',
+    'max' => [
+        'array' => ':Attribute maksimal berisi :max item.',
+        'file' => ':Attribute maksimal :max kilobyte.',
+        'numeric' => ':Attribute maksimal :max.',
+        'string' => ':Attribute maksimal :max karakter.',
+    ],
+    'min' => [
+        'array' => ':Attribute minimal berisi :min item.',
+        'file' => ':Attribute minimal :min kilobyte.',
+        'numeric' => ':Attribute minimal :min.',
+        'string' => ':Attribute minimal :min karakter.',
+    ],
+    'numeric' => ':Attribute harus berupa angka.',
+    'password' => [
+        'letters' => ':Attribute harus memuat huruf.',
+        'mixed' => ':Attribute harus memuat huruf besar dan huruf kecil.',
+        'numbers' => ':Attribute harus memuat angka.',
+        'symbols' => ':Attribute harus memuat simbol.',
+        'uncompromised' => ':Attribute ini pernah bocor. Pilih yang lain.',
+    ],
+    'present' => ':Attribute harus ada.',
+    'required' => ':Attribute wajib diisi.',
+    'required_without' => ':Attribute wajib diisi jika :values tidak ada.',
+    'size' => ['string' => ':Attribute harus :size karakter.'],
+    'string' => ':Attribute harus berupa teks.',
+    'timezone' => ':Attribute harus berupa zona waktu yang valid.',
+    'unique' => ':Attribute sudah dipakai.',
+
+    'attributes' => [
+        'name' => 'nama',
+        'email' => 'email',
+        'password' => 'kata sandi',
+        'current_password' => 'kata sandi saat ini',
+        'device_name' => 'nama perangkat',
+        'platform' => 'platform',
+        'accept_terms' => 'persetujuan',
+        'roles' => 'role',
+        'permissions' => 'permission',
+    ],
+];

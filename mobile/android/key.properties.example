@@ -1,0 +1,5 @@
+# Salin menjadi key.properties, lalu isi. Jangan pernah memasukkan key.properties atau berkas .jks ke repository.
+storeFile=upload-keystore.jks
+storePassword=
+keyAlias=upload
+keyPassword=

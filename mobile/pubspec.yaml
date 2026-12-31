@@ -1,0 +1,47 @@
+name: german_course
+description: Belajar bahasa Jerman untuk penutur Indonesia, dengan tutor AI.
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.2.1
+  dio: ^5.12.0
+  flutter_secure_storage: ^11.2.0
+  flutter_webrtc: ^1.8.0
+  in_app_purchase: ^3.3.2
+  in_app_purchase_android: ^0.5.5
+  firebase_core: ^5.3.0
+  firebase_messaging: ^17.2.0
+  just_audio: ^0.10.6
+  flutter_tts: ^4.2.5
+  shared_preferences: ^2.5.6
+  wakelock_plus: ^1.8.2
+  url_launcher: ^6.3.3
+  path_provider: ^2.1.7
+  crypto: ^3.0.8
+  intl: ^0.20.3
+  flutter_localizations:
+    sdk: flutter
+  video_player: ^2.14.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+  integration_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/lang/

@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php:
+    name: Backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    services:
+      mysql:
+        image: mysql:8.4
+        ports: ['3307:3306']
+        env:
+          MYSQL_DATABASE: german_course_test
+          MYSQL_USER: german
+          MYSQL_PASSWORD: local-only
+          MYSQL_ROOT_PASSWORD: local-only
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -ugerman -plocal-only"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - run: composer install --no-interaction --prefer-dist
+      - run: cp .env.example .env && php artisan key:generate
+      # Test halaman Inertia membutuhkan manifest hasil build.
+      - run: npm ci && npm run build
+      - run: composer lint:check
+      - run: composer types:check
+      - run: php artisan test
+      # Tipe kolom dibaca dari database, jadi skemanya harus ada saat dokumen dibuat.
+      - name: Dokumen OpenAPI harus sesuai kode
+        env:
+          DB_DATABASE: german_course_test
+        run: |
+          php artisan migrate --force
+          php artisan scramble:export --path=../docs/openapi.json
+          git diff --exit-code ../docs/openapi.json
+
+  web:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - run: composer install --no-interaction --prefer-dist
+      - run: cp .env.example .env && php artisan key:generate
+      - run: npm ci
+      - run: php artisan wayfinder:generate --with-form
+      - run: npm run check
+      - run: npm run types:check
+
+  mobile:
+    name: Mobile
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test

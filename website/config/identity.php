@@ -1,0 +1,22 @@
+<?php
+
+return [
+
+    'access_token_minutes' => 30,
+    'refresh_token_days' => 60,
+
+    // Toleransi untuk respons refresh yang hilang di jaringan.
+    'refresh_grace_seconds' => 30,
+
+    'two_factor_challenge_minutes' => 5,
+    'two_factor_max_attempts' => 5,
+
+    'account_purge_days' => 14,
+
+    // Selama kosong, persetujuan tidak diminta karena dokumennya belum terbit.
+    'terms_version' => env('TERMS_VERSION'),
+    'privacy_version' => env('PRIVACY_VERSION'),
+    'terms_url' => env('TERMS_URL'),
+    'privacy_url' => env('PRIVACY_URL'),
+
+];
